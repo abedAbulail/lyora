@@ -24,7 +24,7 @@ setup:local ينشئ .env بسر عشوائي ولا يطبع السر ولا ي
 | --- | --- |
 | AUTH_URL | أصل الموقع فقط؛ http://localhost:3000 محليًا، وHTTPS في الإنتاج |
 | AUTH_SECRET | سر عشوائي لا يقل عن 32 حرفًا، ثابت بين نسخ الخادم |
-| AUTH_EMAIL_MODE | preview محليًا أو smtp؛ الإنتاج يرفض preview |
+| AUTH_EMAIL_MODE | preview محليًا؛ disabled للتجربة على Vercel بدون بريد، أو smtp لإرسال البريد. إعادة تعيين كلمة المرور بالبريد غير متاحة عند disabled. |
 | SMTP_URL وAUTH_EMAIL_FROM | اتصال البريد والمرسل عند smtp |
 | AUTH_TRUSTED_IP_HEADER | اختياري؛ ترويسة عنوان العميل التي يستبدلها reverse proxy موثوق |
 

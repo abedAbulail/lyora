@@ -8,6 +8,7 @@ export interface AuthMessage { to: string; url: string; purpose: "verify" | "res
 
 export async function deliverAuthEmail(message: AuthMessage) {
   const config = readAuthEnvironment();
+  if (config.AUTH_EMAIL_MODE === "disabled") return;
   const subject = message.purpose === "verify" ? "تأكيد بريدك في Lyora" : "إعادة تعيين كلمة مرور Lyora";
   if (config.AUTH_EMAIL_MODE === "preview") {
     const directory = resolve(".local/mail");

@@ -149,9 +149,17 @@ test("password reset is single-use, revokes old sessions, and uses a generic res
 
 test("production rejects preview mail, HTTP origins, and missing secrets", () => {
   const base = { AUTH_URL: "https://lyora.example", AUTH_SECRET: randomBytes(32).toString("hex"), NODE_ENV: "production", SMTP_URL: "smtps://example.test", AUTH_EMAIL_FROM: "accounts@example.test" };
-  assert.throws(() => readAuthEnvironment({ ...base, AUTH_EMAIL_MODE: "preview" }), /Production requires SMTP/);
+  assert.throws(() => readAuthEnvironment({ ...base, AUTH_EMAIL_MODE: "preview" }), /preview is local only/);
   assert.throws(() => readAuthEnvironment({ ...base, AUTH_URL: "http://lyora.example" }), /HTTPS/);
   assert.throws(() => readAuthEnvironment({ ...base, AUTH_SECRET: "short" }), /configuration/);
+});
+
+test("hosted testing works without SMTP and explicit SMTP still requires credentials", () => {
+  const base = { AUTH_URL: "https://lyora-pi.vercel.app", AUTH_SECRET: randomBytes(32).toString("hex"), NODE_ENV: "production" };
+  assert.equal(readAuthEnvironment(base).AUTH_EMAIL_MODE, "disabled");
+  assert.equal(readAuthEnvironment({ ...base, AUTH_EMAIL_MODE: "disabled" }).AUTH_EMAIL_MODE, "disabled");
+  assert.throws(() => readAuthEnvironment({ ...base, AUTH_EMAIL_MODE: "smtp" }), /SMTP_URL and AUTH_EMAIL_FROM/);
+  assert.throws(() => readAuthEnvironment({ ...base, AUTH_URL: "http://localhost:3000" }), /HTTPS/);
 });
 
 test("owner-only provisioning requires a verified account and audits grants and revocation", async () => {

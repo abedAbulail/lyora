@@ -5,7 +5,7 @@ export function readAuthEnvironment(source: Readonly<Record<string, string | und
   const schema = z.object({
     AUTH_URL: z.url(),
     AUTH_SECRET: z.string().min(32),
-    AUTH_EMAIL_MODE: z.enum(["preview", "smtp"]).default(production ? "smtp" : "preview"),
+    AUTH_EMAIL_MODE: z.enum(["disabled", "preview", "smtp"]).default(production ? "disabled" : "preview"),
     AUTH_TRUSTED_IP_HEADER: z.string().regex(/^[a-z0-9-]+$/).optional(),
   });
   const parsed = schema.safeParse(source);
@@ -16,7 +16,7 @@ export function readAuthEnvironment(source: Readonly<Record<string, string | und
   if (url.protocol !== "https:" && !(url.protocol === "http:" && !production && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname))) {
     throw new Error("AUTH_URL requires HTTPS, except for local development.");
   }
-  if (production && config.AUTH_EMAIL_MODE !== "smtp") throw new Error("Production requires SMTP email delivery.");
+  if (production && config.AUTH_EMAIL_MODE === "preview") throw new Error("Hosted deployments require disabled or smtp email mode; preview is local only.");
   if (config.AUTH_EMAIL_MODE === "smtp" && (!source.SMTP_URL || !source.AUTH_EMAIL_FROM)) throw new Error("SMTP_URL and AUTH_EMAIL_FROM are required for SMTP delivery.");
   return { ...config, origin: url.origin, production };
 }

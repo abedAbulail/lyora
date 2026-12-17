@@ -29,13 +29,13 @@ The initial trace review found preview-email JSON files pulled into route depend
 | `DATABASE_URL` | Localhost PostgreSQL | Hosted PostgreSQL runtime connection, preferably pooled |
 | `AUTH_URL` | Local HTTP origin | Exact stable HTTPS deployment/custom-domain origin |
 | `AUTH_SECRET` | Local configuration | Separate strong deployment secret |
-| `AUTH_EMAIL_MODE` | `preview` | `smtp` |
-| `SMTP_URL` | Missing | Working SMTP provider connection |
-| `AUTH_EMAIL_FROM` | Missing | Verified sender for the SMTP provider |
+| `AUTH_EMAIL_MODE` | `preview` | `disabled` for hosted testing without email; `smtp` for delivery |
+| `SMTP_URL` | Missing | Required only with `AUTH_EMAIL_MODE=smtp` |
+| `AUTH_EMAIL_FROM` | Missing | Required only with `AUTH_EMAIL_MODE=smtp` |
 | `WALLET_API_KEY` | Configured locally | Set as a private Vercel environment variable |
 | `CUSTOMER_LOGIN_MODE` | `phone` | Explicitly choose the intended mode |
 
-Production authentication rejects preview email and HTTP localhost origins. Preview mail writes into `.local/mail`, which is not a deployment mail service. Keep owner/migration database credentials off application runtime deployments.
+Hosted authentication rejects preview email and HTTP localhost origins. Set `AUTH_EMAIL_MODE=disabled` to test registration and login without SMTP; password reset emails will not be sent. Preview mail writes into `.local/mail`, which is not a deployment mail service. Keep owner/migration database credentials off application runtime deployments.
 
 Create the `lyora_app` runtime role on the hosted database with its own credentials, no table ownership, and no RLS bypass. The connection supplied by a database marketplace integration may be an owner connection; that will fail this application's runtime-role checks. Apply all migrations through `0017_customer_wallet_passes.sql` using the separate migration account before testing the deployed app. Do not run the local `compose.yaml`, embedded Postgres, `db:local`, or local setup scripts on Vercel.
 
