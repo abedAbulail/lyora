@@ -1,0 +1,106 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { Client } from "pg";
+import { hashPassword } from "better-auth/crypto";
+import { customerPath } from "../../src/modules/customers/portal";
+
+test("phone login, shared employee ledger, rewards, history, stamps and mobile isolation", async ({ page, playwright }) => {
+  const origin=process.env.AUTH_URL!;
+  const db=new Client({connectionString:process.env.MIGRATION_DATABASE_URL});
+  await db.connect();
+  const owner=randomUUID(), store=randomUUID(), other=randomUUID();
+  const email=`customer-qa-${owner}@example.test`, password="Customer QA owner password 42!";
+  const phone="201"+String(Date.now()).slice(-9);
+  const staff=await playwright.request.newContext({baseURL:origin,extraHTTPHeaders:{Origin:origin}});
+  const paths = new Map<string,string>();
+  try {
+    await db.query("INSERT INTO auth_users(id,name,email,email_verified) VALUES($1,'Customer QA Owner',$2,true)",[owner,email]);
+    await db.query("INSERT INTO auth_accounts(user_id,account_id,provider_id,password) VALUES($1::uuid,$1::text,'credential',$2)",[owner,await hashPassword(password)]);
+    for(const [id,kind] of [[store,"points"],[other,"stamps"]]) {
+      const businessName = kind === "stamps" ? "مطعم أختام تجريبي" : `Customer QA ${kind}`;
+      const created = await db.query<{slug:string}>("INSERT INTO stores(id,name,loyalty_kind) VALUES($1,$2,$3) RETURNING slug",[id,businessName,kind]);
+      paths.set(id,customerPath(created.rows[0].slug));
+      await db.query("INSERT INTO store_memberships(store_id,user_id,role) VALUES($1,$2,'owner')",[id,owner]);
+      await db.query("INSERT INTO store_subscriptions(store_id,status,activation_mode,activated_at,expires_at) VALUES($1,'active','test',now(),now()+interval '1 day')",[id]);
+      await db.query("INSERT INTO loyalty_programs(store_id,name,kind,status) VALUES($1,'Loyalty',$2,'active')",[id,kind]);
+      await db.query("INSERT INTO rewards(store_id,program_id,name,cost,description) SELECT $1,id,'Free Coffee',5,'A freshly brewed coffee' FROM loyalty_programs WHERE store_id=$1",[id]);
+    }
+    const login=await staff.post("/api/auth/sign-in/email",{data:{email,password}});
+    expect(login.status()).toBe(200);
+    const purchase=await staff.post(`/api/restaurants/${store}/manage`,{data:{action:"purchase",phone,name:"Mona QA",amount:3,requestKey:randomUUID()}});
+    expect(purchase.ok()).toBeTruthy();
+    const duplicate = await staff.post("/api/business",{data:{action:"add_customer",storeId:store,name:"Existing customer",phone:"+"+phone}});
+    expect(duplicate.ok()).toBeTruthy();
+    expect((await db.query("SELECT count(*)::int AS n FROM customers WHERE store_id=$1 AND archived_at IS NULL AND regexp_replace(phone,'[^0-9]','','g')=$2",[store,phone])).rows[0].n).toBe(1);
+    await page.setViewportSize({width:390,height:844});
+    await page.goto("/customer?lang=en");
+    await expect(page.getByRole("heading",{name:"Your loyalty starts here."})).toBeVisible();
+    async function phoneLogin(id:string) {
+      await page.goto(`${paths.get(id)}?lang=en`);
+      await expect(page.locator(".cp-country-control select")).toHaveCount(1);
+      await page.getByLabel("Mobile number with country code").fill("+"+phone);
+      await page.getByRole("button",{name:"Log in",exact:true}).click();
+      await expect(page.locator(".cp-balance")).toBeVisible();
+      await expect(page).toHaveURL(origin+paths.get(id)+"?lang=en");
+    }
+    await phoneLogin(store);
+    await page.reload();
+    await expect(page.locator(".cp-balance")).toBeVisible();
+    await expect(page.getByLabel("Mobile number with country code")).toHaveCount(0);
+    await page.goto(`/resturant/customer?storeId=${store}&lang=en`);
+    await expect(page).toHaveURL(origin+paths.get(store)+"?lang=en");
+    await expect(page.locator(".cp-balance")).toBeVisible();
+    expect((await db.query("SELECT count(*)::int AS total FROM customer_login_codes WHERE store_id=$1",[store])).rows[0].total).toBe(0);
+    await expect(page.getByRole("heading",{name:"Mona QA"})).toBeVisible();
+    await expect(page.locator(".cp-balance")).toContainText("3");
+    await expect(page.locator("progress")).toHaveAttribute("value","60");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+    await expect(page.getByAltText("Member card QR code")).toBeVisible();
+    const profile=await (await page.request.get(`/api/customer/${store}`)).json();
+    expect((await page.request.get(`/api/customer/${other}`)).status()).toBe(401);
+    expect((await page.request.get(`/api/customer/${store}/scan?token=${profile.card.qr_token}`)).status()).toBe(401);
+    expect((await page.request.post(`/api/customer/${store}/auth`,{headers:{Origin:"https://evil.example"},data:{action:"logout"}})).status()).toBe(403);
+    const resolved=await staff.get(`/api/customer/${store}/scan?token=${profile.card.qr_token}`);
+    expect(resolved.ok()).toBeTruthy();
+    expect((await staff.get(`/api/customer/${other}/scan?token=${profile.card.qr_token}`)).status()).toBe(403);
+    await page.getByRole("button",{name:"Rewards",exact:true}).click();
+    await expect(page.getByText("Locked",{exact:true})).toBeVisible();
+    const customerId=(await resolved.json()).customerId;
+    const account=(await db.query("SELECT id FROM loyalty_accounts WHERE store_id=$1 AND customer_id=$2",[store,customerId])).rows[0].id;
+    expect((await staff.post(`/api/restaurants/${store}/manage`,{data:{action:"earn",accountId:account,amount:4,requestKey:randomUUID()}})).ok()).toBeTruthy();
+    await expect(page.getByText("Available",{exact:true})).toBeVisible({timeout:10000});
+    const reward=profile.rewards[0].id;
+    expect((await staff.post(`/api/restaurants/${store}/manage`,{data:{action:"redeem",accountId:account,rewardId:reward,requestKey:randomUUID()}})).ok()).toBeTruthy();
+    await expect(page.getByText("Redeemed · 1")).toBeVisible({timeout:10000});
+    await page.getByRole("button",{name:"Activity",exact:true}).click();
+    await expect(page.getByText("Reward redeemed · Free Coffee")).toBeVisible();
+    await expect(page.getByText("Customer QA points · Customer QA Owner").first()).toBeVisible();
+    await page.getByRole("button",{name:"My card",exact:true}).click();
+    await expect(page.locator(".cp-balance")).toContainText("2");
+    await expect(page.locator(".cp-earned")).toContainText("7");
+    await page.screenshot({path:".local/customer-mobile.png",fullPage:true});
+    await page.getByRole("link",{name:"العربية",exact:true}).click();
+    await expect(page.locator(".cp-root")).toHaveAttribute("dir","rtl");
+    await expect(page.getByRole("button",{name:"بطاقتي",exact:true})).toBeVisible();
+    await phoneLogin(other);
+    await expect(page.locator(".cp-stamps span")).toHaveCount(5);
+    expect((await staff.post(`/api/restaurants/${other}/manage`,{data:{action:"purchase",phone,amount:2,requestKey:randomUUID()}})).ok()).toBeTruthy();
+    await expect(page.locator(".cp-stamps .collected")).toHaveCount(2,{timeout:10000});
+    await page.goto(`${paths.get(store)}?lang=en`);
+    await expect(page.getByRole("heading",{name:"Mona QA"})).toBeVisible();
+    await expect(page.locator(".cp-balance")).toContainText("2 points");
+    await page.goto(`${paths.get(other)}?lang=en`);
+    await expect(page.locator(".cp-balance")).toContainText("2 stamps");
+    await page.screenshot({path:".local/customer-stamps-mobile.png",fullPage:true});
+    await page.setViewportSize({width:1280,height:900});
+    await page.screenshot({path:".local/customer-desktop.png",fullPage:true});
+    await page.getByRole("button",{name:"Sign out",exact:true}).click();
+    await expect(page.getByLabel("Mobile number with country code")).toBeVisible();
+    await expect(page).toHaveURL(origin+paths.get(other)+"?lang=en");
+    expect((await page.request.get(`/api/customer/${other}`)).status()).toBe(401);
+  } finally {
+    await staff.dispose();
+    await db.query("UPDATE stores SET status='archived' WHERE id=ANY($1::uuid[])",[[store,other]]);
+    await db.end();
+  }
+});

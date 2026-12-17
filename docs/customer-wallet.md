@@ -1,0 +1,17 @@
+# Customer wallet member IDs
+
+Customer profiles show a restaurant-branded member card and QR code followed by **Add to Apple Wallet** and **Add to Google Wallet (Android)** buttons. The website continues to show loyalty progress separately. The installed wallet card contains the restaurant name/logo, member name, phone number, and the same staff-scannable QR. No points, stamps, rewards, or transaction history are sent to WalletWallet or included in the pass fields.
+
+Set `WALLET_API_KEY` on the server and apply migrations with `npm.cmd run db:migrate`. Migration `0017_customer_wallet_passes.sql` stores one issued pass per customer/store. Its table grants no direct runtime reads or writes; the security-definer accessor authenticates the current customer through the existing customer portal function. Cross-store and anonymous access are rejected. A transaction advisory lock serializes concurrent requests so the Apple and Google buttons reuse one stored pass. Existing passes remain usable after an application restart without spending another issuance operation.
+
+`POST /api/customer/[storeId]/wallet` accepts only `{ platform: "apple" | "google", lang: "ar" | "en" }`. It checks the request origin, validates the customer session, and sends server-selected identity fields to the fixed provider endpoint. Customers cannot supply pass contents or provider URLs. Apple receives a `.pkpass` attachment; Google receives a validated HTTPS `pay.google.com/gp/v/save/` link. Responses are private and uncached. API keys, provider response bodies, QR tokens, and signed wallet links are not logged or included in the client bundle.
+
+Restaurant PNG/JPEG/WebP uploads are converted to a 160×160 PNG with Sharp, since WalletWallet accepts PNG data URIs. No externally accessible logo URL is required. Logo and custom-color features require a WalletWallet plan supporting them; the configured account was on trial during verification. The integration deliberately reports a failure rather than silently issuing an unbranded card if the provider rejects branding.
+
+The QR uses `AUTH_URL` and the existing opaque customer token. Set the final public HTTPS application origin before issuing real production passes; a localhost QR is for local testing. Scanning still requires an authorized restaurant employee. Wallet possession alone does not authenticate a customer or authorize loyalty operations.
+
+Issued passes are static identity snapshots. Points/stamps never update them. Automatic wallet updates after restaurant/customer identity edits and provider revocation on account deletion are not currently wired; the staff QR resolver continues to enforce current store/customer access. Review cached-pass retention and backup handling alongside customer data retention.
+
+API reference: [WalletWallet documentation](https://www.walletwallet.dev/docs/). Uses canonical `POST /api/passes` and Bearer authentication; the response supplies the signed Apple pass and Google save URL.
+
+Validation includes payload exclusion tests, customer/store authorization and cache-reuse tests, Arabic/English mobile/desktop review, and a live provider smoke test. The live test inspected `pass.json`, signature/manifest/logo assets, phone and QR contents, checked the Google link and button navigation, verified cache reuse, and then revoked the temporary pass. Device installation itself was not tested on physical Apple/Android devices. Local artifacts are under `.local/wallet-review/` and use a synthetic test identity.

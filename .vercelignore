@@ -1,0 +1,15 @@
+.git
+.local
+.next
+node_modules
+.env
+.env.*
+.npm-cache
+.agents
+.codex
+coverage
+playwright-report
+test-results
+*.log
+*.tsbuildinfo
+*.docx
