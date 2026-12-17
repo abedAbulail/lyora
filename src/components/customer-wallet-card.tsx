@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { AddToPhone } from "./add-to-phone";
 import type { CustomerPortalData } from "@/modules/customers/portal";
 
 export function CustomerWalletCard({ card, qr, storeId, lang }: { card: CustomerPortalData["card"]; qr: string; storeId: string; lang: "ar" | "en" }) {
@@ -34,6 +35,7 @@ export function CustomerWalletCard({ card, qr, storeId, lang }: { card: Customer
       <div className="cp-member-body"><div className="cp-member-person"><span>{ar ? "اسم العضو" : "Member name"}</span><strong>{card.display_name}</strong><span>{ar ? "رقم الجوال" : "Phone number"}</span><b dir="ltr">{card.phone ?? "—"}</b><p>{ar ? "اعرض هذه البطاقة لفريق المطعم عند كل زيارة." : "Show this card to the restaurant team when you visit."}</p></div><div className="cp-member-code"><Image src={qr} alt={ar ? "رمز بطاقة العضوية" : "Member card QR code"} width={184} height={184} unoptimized priority /><span>{ar ? "امسح للتعرف على العميل" : "Scan to identify member"}</span></div></div>
     </div>
     <div className="cp-wallet-actions"><button type="button" disabled={pending !== null} onClick={() => void add("apple")}><span>{pending === "apple" ? ar ? "جارٍ التجهيز…" : "Preparing…" : ar ? "إضافة إلى Apple Wallet" : "Add to Apple Wallet"}</span><small>iPhone</small></button><button type="button" disabled={pending !== null} onClick={() => void add("google")}><span>{pending === "google" ? ar ? "جارٍ التجهيز…" : "Preparing…" : ar ? "إضافة إلى Google Wallet" : "Add to Google Wallet"}</span><small>Android</small></button></div>
+    <AddToPhone lang={lang} />
     {error && <p className="cp-wallet-error" role="alert">{error}</p>}
     <p className="cp-wallet-note">{ar ? "بطاقة تعريف فقط. رصيد النقاط والأختام متاح في حسابك هنا." : "Your wallet card is a member ID. Points and stamps stay in your account here."}</p>
   </section>;

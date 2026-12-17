@@ -427,6 +427,25 @@ html .rw-root.rw-tenant-theme .cp-wallet-actions button { background:#171717; co
 .cp-wallet-actions button > span { font-size:14px; font-weight:600; }
 .cp-wallet-actions button > small { font-size:10px; color:#c5c5c5; }
 .cp-wallet-actions button:disabled { opacity:.6; }
+.cp-add-phone { margin-top:12px; }
+html .rw-root.rw-tenant-theme .cp-add-phone-button { width:100%; display:flex; flex-direction:column; align-items:center; gap:5px; min-height:64px; border:1px solid var(--brand-primary); border-radius:13px; background:var(--brand-tint); color:var(--brand-deep); padding:14px; font-weight:700; }
+.cp-add-phone-button small { font-size:11px; font-weight:400; }
+.cp-phone-dialog { width:min(480px, calc(100% - 32px)); max-height:calc(100dvh - 40px); padding:0; border:1px solid var(--brand-line); border-radius:24px; background:var(--brand-surface); color:var(--brand-deep); box-shadow:0 24px 80px #0003; font:inherit; }
+.cp-phone-dialog::backdrop { background:#0008; backdrop-filter:blur(4px); }
+.cp-phone-dialog-content { padding:24px; }
+.cp-phone-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.cp-phone-dialog h2 { margin:0; font-size:21px; line-height:1.6; letter-spacing:normal; }
+.cp-phone-dialog p { font-size:13px; line-height:1.9; }
+html .rw-root.rw-tenant-theme .cp-phone-close { flex-shrink:0; padding:0; min-width:36px; height:36px; background:var(--brand-tint); color:var(--brand-deep); border:0; border-radius:50%; font-size:24px; }
+.cp-phone-platforms { display:flex; gap:8px; margin:20px 0; }
+html .rw-root.rw-tenant-theme .cp-phone-platforms button { flex:1; padding:10px; border:1px solid var(--brand-line); border-radius:10px; background:var(--brand-surface); color:var(--brand-deep); }
+html .rw-root.rw-tenant-theme .cp-phone-platforms button[aria-pressed="true"] { background:var(--brand-primary); color:var(--brand-on-primary); border-color:var(--brand-primary); }
+.cp-phone-dialog ol { margin:0; padding-inline-start:26px; }
+.cp-phone-dialog li { padding-inline-start:6px; margin:14px 0; font-size:14px; line-height:1.9; }
+.cp-phone-dialog li::marker { color:var(--brand-link); font-weight:700; }
+.cp-phone-dialog .cp-phone-hint { padding:12px; border-radius:12px; background:var(--brand-tint); font-size:12px; margin:20px 0; }
+html .rw-root.rw-tenant-theme .cp-phone-done { width:100%; padding:12px; border:0; border-radius:12px; background:var(--brand-primary); color:var(--brand-on-primary); font-weight:700; }
+@media (display-mode:standalone) { .cp-add-phone { display:none; } }
 .rw-root .cp-wallet-note { font-size:11px; text-align:center; line-height:1.9; margin:14px 0 0; }
 .rw-root .cp-wallet-error { font-size:12px; line-height:1.8; color:#a72b3b; background:#fff0f2; border-radius:10px; padding:12px; }
 .cp-root .cp-heading { padding:12px 0 8px; }
