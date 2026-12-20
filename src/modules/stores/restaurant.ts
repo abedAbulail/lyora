@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { defaultWalletDesign, walletDesignSchema } from "./wallet-design";
 
 export const staffPermissions = [
   "customers",
@@ -19,6 +20,13 @@ export const imageData = z
   )
   .default("");
 const name = z.string().trim().min(2).max(80);
+const walletDesignInput = z.union([
+  walletDesignSchema,
+  z.string().transform((value, context) => {
+    try { return JSON.parse(value) as unknown; }
+    catch { context.addIssue({ code: "custom", message: "Invalid wallet design." }); return z.NEVER; }
+  }).pipe(walletDesignSchema),
+]);
 export const rewardFields = {
   name,
   description: z.string().trim().max(500).default(""),
@@ -47,6 +55,7 @@ export const restaurantSettings = z.object({
       "America/New_York",
     ])
     .default("Africa/Cairo"),
+  walletDesign: walletDesignInput.default(defaultWalletDesign),
 });
 export const restaurantRegistration = restaurantSettings.extend({
   rewards: z.array(z.object(rewardFields)).min(1).max(10),

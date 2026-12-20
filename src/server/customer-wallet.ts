@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { PoolClient } from "pg";
 import sharp from "sharp";
 import { z } from "zod";
-import { getCustomerPortal, sessionCookie, tokenHash } from "./customer-portal";
+import { getCustomerPortal, getCustomerStore, sessionCookie, tokenHash } from "./customer-portal";
 import { getCurrentUser } from "./auth/session";
 import { readAuthEnvironment } from "./auth/environment";
 import { withIdentityTransaction } from "./db";
@@ -22,6 +22,9 @@ export class WalletUnavailable extends Error {
 export async function customerWalletPass(storeId: string, lang: "ar" | "en") {
   // Authorization is checked before cache access or any external request.
   const { card } = await getCustomerPortal(storeId);
+  const store = await getCustomerStore({ storeId });
+  if (!store) throw new WalletUnavailable("configuration");
+  card.wallet_design = store.wallet_design;
   const token = (await cookies()).get(sessionCookie(storeId))?.value;
   const hash = token ? tokenHash(token) : "";
   const user = await getCurrentUser();

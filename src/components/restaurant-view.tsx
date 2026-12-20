@@ -948,7 +948,7 @@ export function SettingsView({
 }) {
   return (
     <div className="rw-settings-layout">
-      <RestaurantSettingsForm storeId={String(store.id)} fields={restaurantSettingsFields(lang, store)} lang={lang} />
+      <RestaurantSettingsForm storeId={String(store.id)} fields={restaurantSettingsFields(lang, store)} lang={lang} initialWalletDesign={store.wallet_design} />
       <aside className="rw-settings-aside">
       <section className="rw-card">
         <h2>{text(lang, "customerLoginLink")}</h2>

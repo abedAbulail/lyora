@@ -9,7 +9,7 @@ import { readAuthEnvironment } from "./auth/environment";
 import { AccessDenied } from "@/modules/accounts/access";
 import type { CustomerPortalData } from "@/modules/customers/portal";
 
-export interface CustomerStore { id: string; name: string; slug: string; subscription_active: boolean; primary_color: string; secondary_color: string; text_color: string | null; logo_data: string }
+export interface CustomerStore { id: string; name: string; slug: string; subscription_active: boolean; primary_color: string; secondary_color: string; text_color: string | null; logo_data: string; wallet_design: import("@/modules/stores/wallet-design").WalletDesign }
 export async function getCustomerStore(input: { slug: string } | { storeId: string }) {
   if ("storeId" in input && !z.uuid().safeParse(input.storeId).success) return null;
   let slug: string | null = null;

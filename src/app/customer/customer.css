@@ -414,6 +414,12 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
 .rw-root .cp-member-card h2 { font-size:22px; margin:6px 0 0; line-height:1.6; }
 .rw-root .cp-member-logo { object-fit:contain; border-radius:12px; background:#ede7f6; padding:4px; flex-shrink:0; }
 .cp-member-body { padding:28px; display:grid; grid-template-columns:minmax(0,1fr) 184px; align-items:center; gap:28px; }
+.cp-member-card[data-qr-position="bottom"] .cp-member-body { grid-template-columns:minmax(0,1fr); }
+.cp-member-card[data-qr-position="bottom"] .cp-member-code { justify-self:center; }
+.cp-member-card[data-template="compact"] .cp-member-body { gap:16px; }
+.cp-member-card[data-template="compact"] .cp-member-person > p { display:none; }
+.cp-member-person .cp-member-balance { margin:0 0 8px; color:var(--brand-primary); font-size:34px; }
+.cp-member-balance small { font-size:12px; }
 .cp-member-person { min-width:0; }
 .cp-member-person > span { display:block; font-size:11px; color:var(--brand-muted); margin-bottom:6px; }
 .cp-member-person > strong { display:block; font-size:23px; overflow-wrap:anywhere; margin-bottom:24px; }

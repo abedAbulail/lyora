@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { WalletDesign } from "@/modules/stores/wallet-design";
 
 export const customerPath = (slug: string) => `/${encodeURIComponent(slug)}/customer`;
 
@@ -13,7 +14,7 @@ export const customerLogin = z.discriminatedUnion("action", [
 ]);
 export interface CustomerPortalData {
   card: { name: string; display_name: string; phone: string | null; loyalty_kind: "points" | "stamps";
-    primary_color: string; secondary_color: string; text_color?: string | null; logo_data: string; timezone: string; qr_token: string;
+    primary_color: string; secondary_color: string; text_color?: string | null; logo_data: string; timezone: string; qr_token: string; wallet_design?: WalletDesign;
     balance: string; total_earned: string };
   rewards: { id: string; name: string; description: string; image_data: string; cost: string; active: boolean; redeemed: number }[];
   entries: { id: string; kind: string; amount: string; created_at: string; note: string | null; reward: string | null; actor: string | null }[];
