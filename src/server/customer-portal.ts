@@ -26,10 +26,10 @@ export async function getCustomerStores() {
 export const sessionCookie = (storeId: string) => `${process.env.NODE_ENV === "production" ? "__Host-" : ""}lyora.customer.${storeId}`;
 export const tokenHash = (value: string) => createHash("sha256").update(value).digest("hex");
 export const phoneLoginEnabled = () => process.env.CUSTOMER_LOGIN_MODE !== "verified";
-export async function loginCustomerPhone(storeId: string, phone: string) {
+export async function loginCustomerPhone(storeId: string, phone: string, displayName: string | null, signup: boolean) {
   if (!phoneLoginEnabled()) throw new AccessDenied();
   const token = randomBytes(32).toString("hex");
-  const result = await getPool().query<{ ok: boolean }>("SELECT customer_login_phone($1,$2,$3) AS ok", [storeId,phone,tokenHash(token)]);
+  const result = await getPool().query<{ ok: boolean }>("SELECT customer_login_phone_account($1,$2,$3,$4,$5) AS ok", [storeId,phone,tokenHash(token),displayName,signup]);
   if (!result.rows[0].ok) return false;
   (await cookies()).set(sessionCookie(storeId), token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 604800 });
   return true;
@@ -54,9 +54,9 @@ export async function requestCustomerCode(storeId: string, phone: string) {
   }
   return { challengeId: id, ...(preview ? { previewCode: code } : {}) };
 }
-export async function verifyCustomerCode(storeId: string, id: string, code: string) {
+export async function verifyCustomerCode(storeId: string, id: string, code: string, displayName: string | null, signup: boolean) {
   const token = randomBytes(32).toString("hex");
-  const result = await getPool().query<{ ok: boolean }>("SELECT customer_verify_code($1,$2,$3,$4) AS ok", [id,storeId,codeHash(id,code),tokenHash(token)]);
+  const result = await getPool().query<{ ok: boolean }>("SELECT customer_verify_code_account($1,$2,$3,$4,$5,$6) AS ok", [id,storeId,codeHash(id,code),tokenHash(token),displayName,signup]);
   if (!result.rows[0].ok) return false;
   (await cookies()).set(sessionCookie(storeId), token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 604800 });
   return true;
@@ -74,9 +74,15 @@ export async function getCustomerPortal(storeId: string, page = 1): Promise<Cust
   const query = "SELECT customer_portal($1,$2,$3) AS data";
   const args = [storeId,token ? tokenHash(token) : "",page];
   try {
-    if (user) return await withIdentityTransaction(user.id, async client => (await client.query<{ data: CustomerPortalData }>(query,args)).rows[0].data);
-    if (!token) throw new AccessDenied(401);
-    return (await getPool().query<{ data: CustomerPortalData }>(query,args)).rows[0].data;
+    let data: CustomerPortalData;
+    if (user) data = await withIdentityTransaction(user.id, async client => (await client.query<{ data: CustomerPortalData }>(query,args)).rows[0].data);
+    else {
+      if (!token) throw new AccessDenied(401);
+      data = (await getPool().query<{ data: CustomerPortalData }>(query,args)).rows[0].data;
+    }
+    const store = await getCustomerStore({ storeId });
+    if (store) data.card.wallet_design = store.wallet_design;
+    return data;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "42501") throw new AccessDenied(401);
     throw error;

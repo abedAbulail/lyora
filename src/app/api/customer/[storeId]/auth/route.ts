@@ -19,12 +19,14 @@ export async function POST(request: Request, context: { params: Promise<{ storeI
     if (input.data.action === "logout") { await logoutCustomer(storeId); return Response.json({ ok: true }, { headers }); }
     if (input.data.action === "phone") {
       if (!phoneLoginEnabled()) return Response.json({ message: "Phone verification required." }, { status: 403, headers });
-      const ok = await loginCustomerPhone(storeId,input.data.phone);
+      if (input.data.mode === "signup" && !input.data.displayName) return Response.json({ message: "Name is required to create an account." }, { status: 400, headers });
+      const ok = await loginCustomerPhone(storeId,input.data.phone,input.data.mode === "signup" ? input.data.displayName ?? null : null,input.data.mode === "signup");
       return Response.json({ ok, ...(!ok ? { message: "Unable to open this loyalty card. Check your store and phone number." } : {}) }, { status: ok ? 200 : 400, headers });
     }
     if (phoneLoginEnabled()) return Response.json({ message: "Use phone login." }, { status: 400, headers });
     if (input.data.action === "send") return Response.json(await requestCustomerCode(storeId,input.data.phone), { headers });
-    const ok = await verifyCustomerCode(storeId,input.data.challengeId,input.data.code);
+    if (input.data.mode === "signup" && !input.data.displayName) return Response.json({ message: "Name is required to create an account." }, { status: 400, headers });
+    const ok = await verifyCustomerCode(storeId,input.data.challengeId,input.data.code,input.data.mode === "signup" ? input.data.displayName ?? null : null,input.data.mode === "signup");
     return Response.json({ ok, ...(!ok ? { message: "Invalid or expired code. Request a new code after one minute." } : {}) }, { status: ok ? 200 : 400, headers });
   } catch { return Response.json({ message: "Login is temporarily unavailable. Please try again." }, { status: 503, headers }); }
 }

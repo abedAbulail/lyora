@@ -7,9 +7,9 @@ export const customerPath = (slug: string) => `/${encodeURIComponent(slug)}/cust
 export const customerPhone = z.string().trim().max(40).regex(/^[+\d\s()-]+$/)
   .transform(v => v.replace(/\D/g, "")).pipe(z.string().regex(/^[1-9][0-9]{7,14}$/));
 export const customerLogin = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("phone"), phone: customerPhone }),
-  z.object({ action: z.literal("send"), phone: customerPhone }),
-  z.object({ action: z.literal("verify"), challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/) }),
+  z.object({ action: z.literal("phone"), phone: customerPhone, mode: z.enum(["login", "signup"]).default("login"), displayName: z.string().trim().min(2).max(80).optional() }),
+  z.object({ action: z.literal("send"), phone: customerPhone, mode: z.enum(["login", "signup"]).default("login"), displayName: z.string().trim().min(2).max(80).optional() }),
+  z.object({ action: z.literal("verify"), challengeId: z.uuid(), code: z.string().regex(/^\d{6}$/), mode: z.enum(["login", "signup"]).default("login"), displayName: z.string().trim().min(2).max(80).optional() }),
   z.object({ action: z.literal("logout") }),
 ]);
 export interface CustomerPortalData {

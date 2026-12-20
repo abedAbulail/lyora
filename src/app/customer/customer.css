@@ -315,6 +315,9 @@
   margin:18px 0 12px
 }
 .cp-login-heading { text-align:center; }
+.cp-login-mode { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:4px; border-radius:14px; background:var(--brand-tint); }
+.cp-login-mode button { min-height:42px; border:0; border-radius:10px; color:var(--brand-deep); background:transparent; font:inherit; font-size:12px; }
+.cp-login-mode button[aria-pressed="true"] { color:var(--brand-on-primary); background:var(--brand-primary); }
 .cp-login-heading > p:last-child { font-size:14px; line-height:1.9; margin:0; }
 .cp-login .cp-login-restaurant { display:inline-block; margin:0; padding:6px 14px; border-radius:30px; color:var(--brand-deep); background:var(--brand-tint); font-size:12px; font-weight:600; max-width:100%; overflow-wrap:anywhere; }
 .cp-login .rw-form {

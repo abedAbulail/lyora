@@ -22,22 +22,32 @@ export function CustomerLogin({ storeId, name, lang, stores = [], phoneOnly = tr
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [signupName, setSignupName] = useState("");
   const [selectedStore, setSelectedStore] = useState(storeId ?? stores[0]?.id ?? "");
   return <section className="cp-login rw-card"><header className="cp-login-heading"><p className="cp-login-restaurant">{name}</p><h1>{w.welcome}</h1><p>{w.intro}</p></header>
     <form className="rw-form" onSubmit={async e => {
       e.preventDefault(); setBusy(true); setError("");
       const fields = new FormData(e.currentTarget);
       try {
-        const r = await fetch(`/api/customer/${selectedStore}/auth`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(phoneOnly ? { action: "phone", phone: fields.get("phone") } : challenge ? { action: "verify", challengeId: challenge, code: fields.get("code") } : { action: "send", phone: fields.get("phone") }) });
+        const displayName = String(fields.get("displayName") ?? signupName).trim();
+        if (mode === "signup") setSignupName(displayName);
+        const account = { mode, ...(mode === "signup" ? { displayName } : {}) };
+        const r = await fetch(`/api/customer/${selectedStore}/auth`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(phoneOnly ? { action: "phone", phone: fields.get("phone"), ...account } : challenge ? { action: "verify", challengeId: challenge, code: fields.get("code"), ...account } : { action: "send", phone: fields.get("phone"), ...account }) });
         const data = await r.json();
         if (!r.ok) throw Error(data.message || w.error);
         if (phoneOnly || challenge) { router.replace(`${returnPath ?? `/customer/${selectedStore}`}?lang=${lang}`); router.refresh(); }
         else { setChallenge(data.challengeId); setPreview(data.previewCode ?? ""); }
       } catch(e) { setError(e instanceof Error ? e.message : w.error); } finally { setBusy(false); }
     }}>
+      {!challenge && <div className="cp-login-mode" role="group" aria-label={lang === "en" ? "Account action" : "نوع العملية"}>
+        <button type="button" aria-pressed={mode === "login"} disabled={busy} onClick={() => setMode("login")}>{lang === "en" ? "Log in" : "تسجيل الدخول"}</button>
+        <button type="button" aria-pressed={mode === "signup"} disabled={busy} onClick={() => setMode("signup")}>{lang === "en" ? "Create account" : "إنشاء حساب"}</button>
+      </div>}
       {!storeId && <label>{lang === "en" ? "Store" : "المتجر"}<select aria-label={lang === "en" ? "Store" : "المتجر"} required value={selectedStore} disabled={busy || Boolean(challenge)} onChange={e => setSelectedStore(e.target.value)}>{!stores.length && <option value="">{lang === "en" ? "No stores available" : "لا توجد متاجر متاحة"}</option>}{stores.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
+      {!challenge && mode === "signup" && <label>{lang === "en" ? "Your name" : "اسمك"}<input name="displayName" autoComplete="name" minLength={2} maxLength={80} required disabled={busy} value={signupName} onChange={e => setSignupName(e.target.value)} /></label>}
       {challenge ? <><p role="status">{w.sent}</p><label>{w.code}<input key="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required dir="ltr" /></label>{preview && <p className="cp-preview">Development code: <strong>{preview}</strong></p>}</> : <CustomerPhoneInput lang={lang} label={w.phone} disabled={busy} />}
-      <button disabled={busy || !selectedStore}>{busy ? w.wait : phoneOnly ? (lang === "en" ? "Log in" : "تسجيل الدخول") : challenge ? w.verify : w.send}</button>
+      <button disabled={busy || !selectedStore}>{busy ? w.wait : phoneOnly ? mode === "signup" ? (lang === "en" ? "Create account" : "إنشاء حساب") : (lang === "en" ? "Log in" : "تسجيل الدخول") : challenge ? w.verify : w.send}</button>
       {challenge && <button type="button" disabled={busy} onClick={() => { setChallenge(""); setPreview(""); setError(""); }}>{w.change}</button>}
       {error && <p role="alert" className="rw-error">{error}</p>}
     </form>

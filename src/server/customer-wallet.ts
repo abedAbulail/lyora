@@ -30,8 +30,8 @@ export async function customerWalletPass(storeId: string, lang: "ar" | "en") {
   const user = await getCurrentUser();
   async function issue(client: PoolClient) {
     const cached = (await client.query("SELECT customer_wallet_record($1,$2) AS data", [storeId, hash])).rows[0].data;
-    if (cached) return passSchema.parse(cached);
     const key = process.env.WALLET_API_KEY;
+    if (cached && !key) return passSchema.parse(cached);
     if (!key) throw new WalletUnavailable("configuration");
     let logo: string | undefined;
     if (card.logo_data) {
@@ -40,10 +40,13 @@ export async function customerWalletPass(storeId: string, lang: "ar" | "en") {
       const png = await sharp(Buffer.from(match[1], "base64"), { limitInputPixels: 16000000 }).resize(160, 160, { fit: "contain", background: "#1c123300" }).png().toBuffer();
       logo = `data:image/png;base64,${png.toString("base64")}`;
     }
-    const response = await fetch("https://api.walletwallet.dev/api/passes", {
-      method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(25000),
+    const spec = walletIdentitySpec(card, storeId, readAuthEnvironment().origin, lang, logo);
+    const response = await fetch(cached
+      ? `https://api.walletwallet.dev/api/passes/${encodeURIComponent(passSchema.parse(cached).serialNumber)}`
+      : "https://api.walletwallet.dev/api/passes", {
+      method: cached ? "PUT" : "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(25000),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(walletIdentitySpec(card, storeId, readAuthEnvironment().origin, lang, logo)),
+      body: JSON.stringify(spec),
     });
     if (!response.ok) {
       // Never log provider bodies, customer details, API keys, or signed wallet links.
