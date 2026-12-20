@@ -641,13 +641,18 @@
 .hero .textLink > span { width:20px; height:20px; display:grid; place-items:center; border:1px solid #ede7f660; border-radius:50%; font-size:13px; }
 .productStage { width:100%; max-width:470px; justify-self:center; padding:0; }
 .stageHeading,.previewControls,.previewCaption { display:none; }
-.phoneMockup { width:min(258px,78%); margin:0 auto; padding:9px; border:5px solid #622e91; border-radius:39px; background:linear-gradient(115deg,#ede7f6,#3a1d5c 12%,#1c1233 23% 80%,#dcd1eb 96%); box-shadow:0 32px 70px #1c123399, inset 0 0 0 1px #ede7f680; transform:perspective(900px) rotateX(calc(var(--pointer-y) * -12deg)) rotateY(calc(-8deg + var(--pointer-x) * 22deg)); rotate:-8deg; transition:transform .22s ease-out; }
+.phoneMockup { position:relative; width:min(300px,86%); margin:0 auto; padding:10px; border:7px solid #48434e; border-radius:45px; background:linear-gradient(150deg,#aaa7b1 0%,#302c36 13%,#17151d 30% 74%,#635e69 90%,#bab7bf 100%); box-shadow:0 36px 75px #1c1233b8,0 8px 16px #1c12336b,inset 0 0 0 1px #ede7f688; transform:perspective(1000px) rotateX(calc(var(--pointer-y) * -8deg)) rotateY(calc(-8deg + var(--pointer-x) * 18deg)); rotate:-7deg; transition:transform .22s ease-out; }
+.phoneMockup::before { content:""; position:absolute; z-index:3; inset:2px; border:1px solid #ffffff3b; border-radius:37px; pointer-events:none; box-shadow:inset 0 0 0 1px #0a09101c; }
 .phoneMockup::after { background:linear-gradient(115deg,#ede7f630,transparent 22% 73%,#ede7f612); }
-.phoneIsland { width:76px; height:19px; top:13px; }
+.phoneSideButton { position:absolute; z-index:5; width:4px; border-radius:5px; background:linear-gradient(90deg,#17151d,#aaa7b1 48%,#2b2830); box-shadow:0 1px 2px #09080c; }
+.phoneVolume { inset-inline-start:-10px; top:91px; height:39px; }
+.phoneAction { inset-inline-start:-10px; top:143px; height:24px; }
+.phonePower { inset-inline-end:-10px; top:112px; height:62px; }
+.phoneIsland { width:82px; height:21px; top:14px; box-shadow:inset 0 1px 2px #000,0 1px #ffffff24; }
 .phoneStatus { padding:1px 10px 7px; color:#ede7f6; }
-.phoneScreen { padding:24px 7px 8px; border-radius:27px; background:radial-gradient(ellipse at 30% 0%,#480182 0%,#28004f 53%,#1c1233 100%); box-shadow:inset 0 0 0 1px #ede7f628; }
+.phoneScreen { min-height:405px; padding:27px 8px 9px; border-radius:32px; background:radial-gradient(ellipse at 30% 0%,#480182 0%,#28004f 53%,#1c1233 100%); box-shadow:inset 0 0 0 1px #ede7f628; }
 .phoneWallet { margin:0 2px 7px; color:#ede7f6; font-size:8px; }
-.phoneScreen .loyaltyCard { min-height:278px; padding:15px 13px; border-color:#ede7f622; border-radius:15px; background:linear-gradient(145deg,#3a1d5c,#28004f 60%,#1c1233); box-shadow:0 16px 30px #1c123388,inset 0 1px #ede7f624; }
+.phoneScreen .loyaltyCard { min-height:340px; padding:17px 14px; border-color:#ede7f622; border-radius:17px; background:linear-gradient(145deg,#3a1d5c,#28004f 60%,#1c1233); box-shadow:0 16px 30px #1c123388,inset 0 1px #ede7f624; }
 .phoneScreen .cardLogo { width:88px; }
 .phoneScreen .miniBrand { padding:4px 6px; }
 .phoneScreen .cardLabel { font-size:6px; letter-spacing:.35px; }
@@ -683,7 +688,7 @@
 .heroWaveEdge { position:absolute; z-index:2; inset-inline:0; bottom:-1px; display:block; width:100%; height:82px; pointer-events:none; }
 @media (max-width:1100px) {
   .hero { min-height:660px; padding-inline:42px; gap:22px; }
-  .phoneMockup { width:min(246px,82%); }
+  .phoneMockup { width:min(284px,86%); }
 }
 @media (max-width:800px) {
   .header { width:calc(100% - 44px); min-height:72px; }
@@ -693,7 +698,7 @@
   .heroDescription { margin-inline:auto; }
   .heroActions { justify-content:center; }
   .productStage { order:2; }
-  .phoneMockup { width:min(248px,72%); }
+  .phoneMockup { width:min(292px,80%); }
 }
 @media (max-width:500px) {
   .hero { grid-template-columns:minmax(0,1fr); padding:48px 22px 66px; gap:26px; }
@@ -702,7 +707,7 @@
   .heroActions { gap:15px; }
   .hero .primaryButton { width:auto; min-height:46px; padding-inline:18px; }
   .hero .textLink { font-size:10px; }
-  .phoneMockup { width:min(230px,76%); }
+  .phoneMockup { width:min(310px,94%); }
 }
 @media (prefers-reduced-motion:no-preference) {
   .hero .phoneMockup { animation:phoneArrival .9s cubic-bezier(.2,.8,.2,1) both; }
@@ -790,3 +795,35 @@
   .footerColumn h2 { font-size:10px; }
   .footerBottom { flex-direction:column; gap:5px; font-size:10px; }
 }
+
+/* Photographic phone shell with the live loyalty preview aligned to its display. */
+.phoneMockup { position:relative; isolation:isolate; width:min(300px,86%); aspect-ratio:2/3; margin:0 auto; padding:0; overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; transform:perspective(1100px) rotateX(calc(var(--pointer-y) * -5deg)) rotateY(calc(-5deg + var(--pointer-x) * 12deg)); rotate:-4deg; transition:transform .22s ease-out; }
+.phoneMockup::before { display:none; }
+.phoneMockup::after { display:none; }
+.phoneFrameImage { z-index:2; object-fit:contain; pointer-events:none; filter:drop-shadow(0 30px 32px #1c123375); }
+.phoneSideButton,.phoneIsland { display:none; }
+.phoneScreen { position:absolute; z-index:1; inset:8.6% 17.2% 4.8% 17.3%; min-height:0; overflow:hidden; padding:0; border:0; border-radius:0 0 22px 22px; background:transparent; box-shadow:none; }
+.phoneStatus { position:absolute; top:0; inset-inline:0; z-index:2; padding:3px 8px 0; color:#ede7f6; font-size:7px; }
+.phoneWallet { position:relative; z-index:1; margin:22px 2px 4px; color:#ede7f6; font-size:7px; }
+.phoneScreen .loyaltyCard { min-height:0; padding:12px 9px; border-color:#ede7f622; border-radius:13px; background:linear-gradient(145deg,#3a1d5c,#28004f 60%,#1c1233); box-shadow:0 10px 20px #1c123366,inset 0 1px #ede7f624; }
+.phoneScreen .cardLogo { width:72px; }
+.phoneScreen .miniBrand { padding:3px 5px; }
+.phoneScreen .cardLabel { font-size:5px; letter-spacing:.25px; }
+.phoneScreen .cardTitle { margin-top:9px; }
+.phoneScreen .cardTitle > span { font-size:6px; }
+.phoneScreen .cardTitle > strong { font-size:12px; line-height:1.45; }
+.phoneScreen .demoStage { height:86px; margin-block:6px; }
+.phoneScreen .stamps { gap:3px; margin:8px 0; }
+.phoneScreen .stamps > span { width:22px; height:22px; }
+.phoneScreen .stampFilled svg { width:13px; height:13px; }
+.phoneScreen .pointsPreview strong { font-size:23px; }
+.phoneScreen .cardBottom { gap:5px; padding-top:7px; }
+.phoneScreen .cardBottom > div > span { font-size:5px; }
+.phoneScreen .cardBottom > div > strong { font-size:8px; }
+.phoneScreen .cardBottom > div > small { font-size:6px; }
+.phoneScreen .cardQr img { width:29px; height:29px; }
+@media (max-width:1100px) { .phoneMockup { width:min(284px,86%); } }
+@media (max-width:800px) { .phoneMockup { width:min(292px,80%); } }
+@media (max-width:500px) { .phoneMockup { width:min(310px,94%); } }
+/* Keep the live loyalty UI above the phone mockup's placeholder display. */
+.phoneScreen { z-index:3; }
