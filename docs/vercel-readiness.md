@@ -33,11 +33,10 @@ The initial trace review found preview-email JSON files pulled into route depend
 | `SMTP_URL` | Missing | Required only with `AUTH_EMAIL_MODE=smtp` |
 | `AUTH_EMAIL_FROM` | Missing | Required only with `AUTH_EMAIL_MODE=smtp` |
 | `WALLET_API_KEY` | Configured locally | Set as a private Vercel environment variable |
-| `CUSTOMER_LOGIN_MODE` | `phone` | Explicitly choose the intended mode |
 
 Hosted authentication rejects preview email and HTTP localhost origins. Set `AUTH_EMAIL_MODE=disabled` to test registration and login without SMTP; password reset emails will not be sent. Preview mail writes into `.local/mail`, which is not a deployment mail service. Keep owner/migration database credentials off application runtime deployments.
 
-Create the `lyora_app` runtime role on the hosted database with its own credentials, no table ownership, and no RLS bypass. The connection supplied by a database marketplace integration may be an owner connection; that will fail this application's runtime-role checks. Apply all migrations through `0017_customer_wallet_passes.sql` using the separate migration account before testing the deployed app. Do not run the local `compose.yaml`, embedded Postgres, `db:local`, or local setup scripts on Vercel.
+Create the `lyora_app` runtime role on the hosted database with its own credentials, no table ownership, and no RLS bypass. The connection supplied by a database marketplace integration may be an owner connection; that will fail this application's runtime-role checks. Apply all migrations through `0019_customer_profile_and_wallet_refresh.sql` using the separate migration account before testing the deployed app. Do not run the local `compose.yaml`, embedded Postgres, `db:local`, or local setup scripts on Vercel.
 
 Production disables the test-subscription activation button regardless of `ENABLE_TEST_SUBSCRIPTIONS`. Test subscriptions therefore do not automatically become a production billing mechanism; configure subscriptions through the existing platform administration.
 

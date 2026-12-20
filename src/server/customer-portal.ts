@@ -25,7 +25,8 @@ export async function getCustomerStores() {
 
 export const sessionCookie = (storeId: string) => `${process.env.NODE_ENV === "production" ? "__Host-" : ""}lyora.customer.${storeId}`;
 export const tokenHash = (value: string) => createHash("sha256").update(value).digest("hex");
-export const phoneLoginEnabled = () => process.env.CUSTOMER_LOGIN_MODE !== "verified";
+// Temporary customer trial mode: no SMS or confirmation until the production flow is ready.
+export const phoneLoginEnabled = () => true;
 export async function loginCustomerPhone(storeId: string, phone: string, displayName: string | null, signup: boolean) {
   if (!phoneLoginEnabled()) throw new AccessDenied();
   const token = randomBytes(32).toString("hex");
