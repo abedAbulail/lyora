@@ -14,7 +14,7 @@ function BrandColor({ name, label, value, onChange }: { name: string; label: str
   </div></div>;
 }
 
-export function RestaurantSettingsForm({ storeId, fields, lang, initialWalletDesign }: { storeId: string; fields: RestaurantField[]; lang: Language; initialWalletDesign?: unknown }) {
+export function RestaurantSettingsForm({ storeId, fields, lang, initialWalletDesign, walletPreviewQr, walletPreviewLogo }: { storeId: string; fields: RestaurantField[]; lang: Language; initialWalletDesign?: unknown; walletPreviewQr: string; walletPreviewLogo?: string | null }) {
   const ar = lang === "ar";
   const [primary, setPrimary] = useState(String(fields.find(field => field.name === "primaryColor")?.value ?? "#28004f"));
   const [secondary, setSecondary] = useState(String(fields.find(field => field.name === "secondaryColor")?.value ?? "#e9d5e8"));
@@ -42,28 +42,23 @@ export function RestaurantSettingsForm({ storeId, fields, lang, initialWalletDes
       </div></div>
     </section>
     <section className="rw-card rw-settings-section rw-wallet-designer" id="restaurant-wallet-design">
-      <header><span className="rw-settings-step">03</span><div><h2>{ar ? "تصميم بطاقة الـWallet" : "Wallet card design"}</h2><p>{ar ? "اختر قالباً، ثم عدّل النصوص والألوان وترتيب البطاقة." : "Choose a template, then tune its text, colors, and card layout."}</p></div></header>
-      <div className="rw-wallet-templates" role="group" aria-label={ar ? "قوالب بطاقة المحفظة" : "Wallet card templates"}>
-        {(["classic", "balance", "compact"] as const).map(template => <button type="button" key={template} aria-pressed={walletDesign.template === template} onClick={() => setWalletDesign(value => ({ ...value, template }))}>
-          <span className={`rw-wallet-template-art is-${template}`} aria-hidden="true"><i/><i/><i/><b/></span>
-          <strong>{template === "classic" ? ar ? "كلاسيكي" : "Classic" : template === "balance" ? ar ? "الرصيد أولاً" : "Balance first" : ar ? "مختصر" : "Compact"}</strong>
-          <small>{template === "classic" ? ar ? "الاسم ثم الرصيد" : "Name then balance" : template === "balance" ? ar ? "الرصيد الأبرز" : "Highlight the balance" : ar ? "معلومات أقل ومساحة أكبر" : "Less text, more room"}</small>
-        </button>)}
-      </div>
+      <header><span className="rw-settings-step">03</span><div><h2>{ar ? "تصميم بطاقة الـWallet" : "Wallet card design"}</h2><p>{ar ? "عدّل حقول العضوية ومكانها، والاسم والألوان الظاهرة في المعاينة." : "Edit supported pass fields, their placement, the title, and preview colors."}</p></div></header>
       <div className="rw-wallet-design-fields">
-        <label>{ar ? "عنوان البطاقة" : "Card title"}<input maxLength={64} value={walletDesign.headerText} onChange={event => setWalletDesign(value => ({ ...value, headerText: event.target.value }))} placeholder={ar ? "اسم المطعم تلقائياً" : "Restaurant name by default"} /></label>
-        <label>{ar ? "نص اسم العضو" : "Member label"}<input maxLength={64} value={walletDesign.memberLabel} onChange={event => setWalletDesign(value => ({ ...value, memberLabel: event.target.value }))} placeholder={ar ? "اسم العضو" : "Member name"} /></label>
-        <label>{ar ? "نص الرصيد" : "Balance label"}<input maxLength={64} value={walletDesign.balanceLabel} onChange={event => setWalletDesign(value => ({ ...value, balanceLabel: event.target.value }))} placeholder={ar ? "الرصيد" : "Balance"} /></label>
+        <label>{ar ? "اسم البطاقة الظاهر بجانب الشعار" : "Name beside the logo"}<input maxLength={64} value={walletDesign.headerText} onChange={event => setWalletDesign(value => ({ ...value, headerText: event.target.value }))} placeholder={ar ? "اسم المطعم تلقائياً" : "Restaurant name by default"} /></label>
+        <label>{ar ? "عنوان حقل الاسم" : "Member name label"}<input maxLength={64} value={walletDesign.memberLabel} onChange={event => setWalletDesign(value => ({ ...value, memberLabel: event.target.value }))} placeholder={ar ? "اسم العضو" : "MEMBER"} /></label>
+        <label>{ar ? "عنوان حقل الهاتف" : "Phone field label"}<input maxLength={64} value={walletDesign.phoneLabel} onChange={event => setWalletDesign(value => ({ ...value, phoneLabel: event.target.value }))} placeholder={ar ? "رقم الجوال" : "PHONE"} /></label>
+        <label>{ar ? "مكان حقل الهاتف في Wallet" : "Phone field location in Wallet"}<select value={walletDesign.phonePlacement} onChange={event => setWalletDesign(value => ({ ...value, phonePlacement: event.target.value as WalletDesign["phonePlacement"] }))}><option value="header">{ar ? "أعلى البطاقة" : "Header"}</option><option value="secondary">{ar ? "تحت الاسم" : "Below the name"}</option><option value="back">{ar ? "خلف البطاقة" : "Back of pass"}</option><option value="hidden">{ar ? "إخفاؤه" : "Hidden"}</option></select></label>
+        <label>{ar ? "النص تحت QR" : "Text under the QR"}<input maxLength={128} value={walletDesign.barcodeAltText} onChange={event => setWalletDesign(value => ({ ...value, barcodeAltText: event.target.value }))} placeholder={ar ? "افتراضي من Wallet" : "Wallet default"} /></label>
         <label>{ar ? "لون خلفية البطاقة" : "Card background color"}<input type="color" value={walletDesign.backgroundColor || secondary} onChange={event => setWalletDesign(value => ({ ...value, backgroundColor: event.target.value }))} /></label>
         <label>{ar ? "لون النص" : "Card text color"}<input type="color" value={walletDesign.textColor || textColor} onChange={event => setWalletDesign(value => ({ ...value, textColor: event.target.value }))} /></label>
         <label>{ar ? "لون الإطار والتفاصيل" : "Border and detail color"}<input type="color" value={walletDesign.accentColor || primary} onChange={event => setWalletDesign(value => ({ ...value, accentColor: event.target.value }))} /></label>
-        <label>{ar ? "مكان QR على بطاقة العميل" : "QR position on the customer card"}<select value={walletDesign.qrPosition} onChange={event => setWalletDesign(value => ({ ...value, qrPosition: event.target.value as WalletDesign["qrPosition"] }))}><option value="side">{ar ? "بجانب المعلومات" : "Beside the details"}</option><option value="bottom">{ar ? "أسفل المعلومات" : "Below the details"}</option></select></label>
-        <label className="rw-wallet-phone-toggle"><input type="checkbox" checked={walletDesign.showPhone} onChange={event => setWalletDesign(value => ({ ...value, showPhone: event.target.checked }))} />{ar ? "عرض رقم الهاتف على البطاقة" : "Show the phone number on the card"}</label>
       </div>
-      <div className="rw-wallet-preview-wrap"><span className="rw-preview-label">{ar ? "معاينة مباشرة" : "Live preview"}</span><div className="rw-wallet-card-preview" data-template={walletDesign.template} data-qr-position={walletDesign.qrPosition} style={{ background: walletDesign.backgroundColor || secondary, color: walletDesign.textColor || textColor, borderColor: walletDesign.accentColor || primary }}>
-        <div className="rw-wallet-preview-copy"><small>{walletDesign.headerText || (ar ? "اسم المطعم" : "Restaurant name")}</small><strong>{walletDesign.template === "balance" ? "120" : ar ? "اسم العضو" : "Member name"}</strong><span>{walletDesign.template === "balance" ? walletDesign.balanceLabel || (ar ? "نقطة متاحة" : "points available") : walletDesign.memberLabel || (ar ? "عضو في برنامج الولاء" : "Loyalty member")}</span>{walletDesign.template !== "balance" && <em>{walletDesign.balanceLabel || (ar ? "الرصيد" : "Balance")}: 120</em>}{walletDesign.showPhone && <small dir="ltr">+20 100 000 0000</small>}</div>
-        <span className="rw-wallet-preview-qr" aria-label={ar ? "مكان رمز QR" : "QR code placement"}>{[1,1,0,1,0,1,0,0,1,1,1,0,1,0,1,0].map((on,index) => <i key={index} data-on={on} />)}</span>
-      </div><p className="rw-muted">{ar ? "تطبيقات Apple وGoogle Wallet تحدد موضع QR بنفسها؛ اختيار المكان هنا يخص بطاقة العميل داخل Lyora." : "Apple and Google Wallet place their QR automatically. This position applies to the customer card in Lyora."}</p></div>
+      <div className="rw-wallet-preview-wrap"><span className="rw-preview-label">{ar ? "معاينة شكل Wallet" : "Wallet pass preview"}</span><div className="rw-wallet-native-preview" style={{ background: walletDesign.backgroundColor || primary, color: walletDesign.textColor || "#ffffff", borderColor: walletDesign.accentColor || primary }}>
+        <header>{walletPreviewLogo ? <img className="rw-wallet-native-logo-image" src={walletPreviewLogo} alt="" /> : <span className="rw-wallet-native-logo">ly</span>}<strong>{walletDesign.headerText || (ar ? "اسم المطعم" : "Restaurant name")}</strong>{walletDesign.phonePlacement === "header" && <small>{walletDesign.phoneLabel || (ar ? "الجوال" : "PHONE")}<b dir="ltr">+20 100 000 0000</b></small>}</header>
+        <div className="rw-wallet-native-primary"><small>{walletDesign.memberLabel || (ar ? "اسم العضو" : "MEMBER")}</small><strong>{ar ? "سارة أحمد" : "Sarah Ahmed"}</strong></div>
+        {walletDesign.phonePlacement === "secondary" && <div className="rw-wallet-native-secondary"><small>{walletDesign.phoneLabel || (ar ? "رقم الجوال" : "PHONE")}</small><b dir="ltr">+20 100 000 0000</b></div>}
+        <div className="rw-wallet-native-code"><img src={walletPreviewQr} alt={ar ? "رمز QR تجريبي" : "Sample QR code"} /><small>{walletDesign.barcodeAltText || (ar ? "رمز عضوية" : "Membership QR")}</small></div>
+      </div><p className="rw-muted">{ar ? "موضع QR ثابت في Apple وGoogle Wallet؛ لون النص والإطار هنا يخص بطاقة Lyora. لا يظهر الرصيد أو عدد الأختام على البطاقة." : "Apple and Google Wallet set the QR position. Text and border colors apply to the Lyora card; points and stamp counts never appear on the pass."}</p></div>
     </section>
     <section className="rw-card rw-settings-section" id="restaurant-loyalty">
       <header><span className="rw-settings-step">04</span><div><h2>{ar ? "برنامج الولاء" : "Loyalty program"}</h2><p>{text(lang, "settingsHelp")}</p></div></header>

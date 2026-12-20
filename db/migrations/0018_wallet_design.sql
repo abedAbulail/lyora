@@ -1,5 +1,5 @@
 ALTER TABLE stores
- ADD COLUMN wallet_design jsonb NOT NULL DEFAULT '{"template":"classic","qrPosition":"side","showPhone":true,"headerText":"","memberLabel":"","balanceLabel":"","backgroundColor":"","textColor":"","accentColor":""}'::jsonb
+ ADD COLUMN wallet_design jsonb NOT NULL DEFAULT '{"phonePlacement":"secondary","qrPosition":"side","headerText":"","memberLabel":"","phoneLabel":"","barcodeAltText":"","backgroundColor":"","textColor":"","accentColor":""}'::jsonb
  CHECK(jsonb_typeof(wallet_design)='object' AND octet_length(wallet_design::text)<=2048);
 
 CREATE OR REPLACE FUNCTION restaurant_configure(p_store uuid,p_data jsonb) RETURNS void

@@ -939,16 +939,17 @@ export async function CustomerLoyalty({
     </>
   );
 }
-export function SettingsView({
+export async function SettingsView({
   store,
   lang,
 }: {
   store: RestaurantRecord;
   lang: Language;
 }) {
+  const walletPreviewQr = await QRCode.toDataURL("LYORA-WALLET-PREVIEW", { width: 180, margin: 1, errorCorrectionLevel: "M" });
   return (
     <div className="rw-settings-layout">
-      <RestaurantSettingsForm storeId={String(store.id)} fields={restaurantSettingsFields(lang, store)} lang={lang} initialWalletDesign={store.wallet_design} />
+      <RestaurantSettingsForm storeId={String(store.id)} fields={restaurantSettingsFields(lang, store)} lang={lang} initialWalletDesign={store.wallet_design} walletPreviewQr={walletPreviewQr} walletPreviewLogo={typeof store.logo_data === "string" ? store.logo_data : null} />
       <aside className="rw-settings-aside">
       <section className="rw-card">
         <h2>{text(lang, "customerLoginLink")}</h2>

@@ -409,8 +409,8 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
 .cp-balance { overflow-wrap: anywhere; }
 .cp-member-section { margin:0 0 28px; }
 .cp-member-card { overflow:hidden; border:1px solid var(--brand-line); border-radius:24px; background:var(--brand-surface); box-shadow:var(--brand-shadow); }
-.cp-member-card > header { padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--brand-line); background:var(--brand-tint); }
-.cp-member-card header span { font-size:10px; font-weight:650; letter-spacing:1px; color:var(--brand-muted); }
+.cp-member-card > header { padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid currentColor; }
+.cp-member-card header span { font-size:10px; font-weight:650; letter-spacing:1px; opacity:.72; }
 .rw-root .cp-member-card h2 { font-size:22px; margin:6px 0 0; line-height:1.6; }
 .rw-root .cp-member-logo { object-fit:contain; border-radius:12px; background:#ede7f6; padding:4px; flex-shrink:0; }
 .cp-member-body { padding:28px; display:grid; grid-template-columns:minmax(0,1fr) 184px; align-items:center; gap:28px; }
@@ -418,10 +418,8 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
 .cp-member-card[data-qr-position="bottom"] .cp-member-code { justify-self:center; }
 .cp-member-card[data-template="compact"] .cp-member-body { gap:16px; }
 .cp-member-card[data-template="compact"] .cp-member-person > p { display:none; }
-.cp-member-person .cp-member-balance { margin:0 0 8px; color:var(--brand-primary); font-size:34px; }
-.cp-member-balance small { font-size:12px; }
 .cp-member-person { min-width:0; }
-.cp-member-person > span { display:block; font-size:11px; color:var(--brand-muted); margin-bottom:6px; }
+.cp-member-person > span { display:block; font-size:11px; opacity:.72; margin-bottom:6px; }
 .cp-member-person > strong { display:block; font-size:23px; overflow-wrap:anywhere; margin-bottom:24px; }
 .cp-member-person > b { display:inline-block; font-size:18px; letter-spacing:.4px; font-weight:600; overflow-wrap:anywhere; }
 .cp-member-person > p { font-size:12px; line-height:1.9; margin:20px 0 0; }
