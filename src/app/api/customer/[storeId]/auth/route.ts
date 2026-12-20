@@ -28,5 +28,10 @@ export async function POST(request: Request, context: { params: Promise<{ storeI
     if (input.data.mode === "signup" && !input.data.displayName) return Response.json({ message: "Name is required to create an account." }, { status: 400, headers });
     const ok = await verifyCustomerCode(storeId,input.data.challengeId,input.data.code,input.data.mode === "signup" ? input.data.displayName ?? null : null,input.data.mode === "signup");
     return Response.json({ ok, ...(!ok ? { message: "Invalid or expired code. Request a new code after one minute." } : {}) }, { status: ok ? 200 : 400, headers });
-  } catch { return Response.json({ message: "Login is temporarily unavailable. Please try again." }, { status: 503, headers }); }
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : "unknown";
+    // Log only the database/runtime code; never log the customer's phone, name, or request body.
+    console.error("Customer login request failed", code);
+    return Response.json({ message: "Login is temporarily unavailable. Please try again." }, { status: 503, headers });
+  }
 }
