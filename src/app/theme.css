@@ -23,6 +23,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .brand-image { display: block; width: 152px; height: auto; }
 .app-side .brand-image, .ad-sidebar .brand-image, .rw-sidebar .brand-image { width: 160px; }
+.lyora-loading { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; color: var(--brand-muted); background: var(--brand-light); text-align: center; }
+.lyora-loading .brand-image { width: min(174px, 48vw); }
+.lyora-loading > span { font-size: 13px; }
 /* Shared dashboard frame, with logical spacing for both writing directions. */
 html :is(.ad-sidebar, .rw-sidebar, .app-side) {
   background: linear-gradient(165deg, var(--brand-royal), var(--brand-deep));
