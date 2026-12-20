@@ -31,7 +31,7 @@ export function CustomerWalletCard({ card, qr, storeId, lang }: { card: Customer
     finally { setPending(null); }
   }
   return <section className="cp-member-section">
-    <div className="cp-member-card" data-qr-position={design.qrPosition} style={{ background: design.backgroundColor || card.primary_color, color: design.textColor || "#ffffff", borderColor: design.accentColor || card.primary_color }}>
+    <div className="cp-member-card" data-qr-position={design.qrPosition} style={{ background: design.backgroundColor || card.primary_color, color: design.textColor || card.text_color || "var(--brand-deep)", borderColor: design.accentColor || card.primary_color }}>
       <header><div><span>{ar ? "بطاقة العضوية" : "MEMBER CARD"}</span><h2>{design.headerText || card.name}</h2></div>{card.logo_data && <Image src={card.logo_data} alt={card.name} width={64} height={64} className="cp-member-logo" unoptimized />}</header>
       <div className="cp-member-body">
         <div className="cp-member-person">
