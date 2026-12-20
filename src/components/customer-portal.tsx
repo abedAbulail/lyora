@@ -2,6 +2,7 @@
 import { restaurantTheme, type RestaurantBranding } from "@/lib/restaurant-theme";
 import { CustomerPhoneInput } from "./customer-phone-input";
 import { CustomerWalletCard } from "./customer-wallet-card";
+import { UiIcon } from "./ui-icon";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -93,19 +94,19 @@ export function CustomerPortal({ initial, storeId, qr, lang, returnPath }: { ini
     {tab === "card" && <>
       <CustomerWalletCard card={card} qr={qr} storeId={storeId} lang={lang} />
       <section className="rw-card cp-card" style={{ background: card.secondary_color, borderColor: card.primary_color }}>
-        <div className="cp-card-top"><span>{card.name} / {w.overview}</span>{card.logo_data ? <Image src={card.logo_data} alt={card.name} width={48} height={48} unoptimized /> : <span aria-hidden="true">✦</span>}</div>
+        <div className="cp-card-top"><span>{card.name} / {w.overview}</span>{card.logo_data ? <Image src={card.logo_data} alt={card.name} width={48} height={48} unoptimized /> : <span aria-hidden="true"><UiIcon name="sparkle"/></span>}</div>
         <p>{w.balance}</p><strong className="cp-balance">{n(card.balance)} <small>{unit}</small></strong>
         <div className="cp-earned"><span>{w.earned}</span><strong>{n(card.total_earned)} {unit}</strong></div>
         {progress.goal !== "0" ? <div className="cp-progress"><div><strong>{progress.next ? `${w.next}: ${progress.next.name}` : w.ready}</strong><span>{n(progress.remaining)} {unit} {w.remaining}</span></div><progress max={100} value={progress.percent} aria-label={w.next} /><p>{progress.next ? `${n(card.balance)} / ${n(progress.goal)} ${unit}` : w.allUnlocked}</p>
-          {card.loyalty_kind === "stamps" && <div className="cp-stamps" aria-label={`${n(card.balance)} / ${n(progress.goal)} ${unit}`}>{Array.from({length:Math.min(Number(progress.goal),100)},(_,i) => <span key={i} className={BigInt(i)<BigInt(card.balance) ? "collected" : ""} aria-hidden="true">{BigInt(i)<BigInt(card.balance) ? "✦" : i+1}</span>)}{BigInt(progress.goal)>100n && <small>+{n((BigInt(progress.goal)-100n).toString())} {unit}</small>}</div>}
+          {card.loyalty_kind === "stamps" && <div className="cp-stamps" aria-label={`${n(card.balance)} / ${n(progress.goal)} ${unit}`}>{Array.from({length:Math.min(Number(progress.goal),100)},(_,i) => <span key={i} className={BigInt(i)<BigInt(card.balance) ? "collected" : ""} aria-hidden="true">{BigInt(i)<BigInt(card.balance) ? <UiIcon name="sparkle" size={14}/> : i+1}</span>)}{BigInt(progress.goal)>100n && <small>+{n((BigInt(progress.goal)-100n).toString())} {unit}</small>}</div>}
         </div> : <p>{w.noRewards}</p>}
-        {progress.available > 0 && <button className="cp-reward-link" onClick={() => setTab("rewards")}>✦ {n(progress.available)} {w.available} →</button>}
+        {progress.available > 0 && <button className="cp-reward-link" onClick={() => setTab("rewards")}><UiIcon name="sparkle" size={16}/> {n(progress.available)} {w.available} →</button>}
       </section>
     </>}
     {tab === "rewards" && <section className="cp-rewards"><h2>{w.rewards}</h2><p>{w.redeemHelp}</p>{!rewards.length && <div className="rw-card">{w.noRewards}</div>}{rewards.map(r => {
       const unlocked = r.active && BigInt(card.balance)>=BigInt(r.cost);
       return <article className="rw-card cp-reward" key={r.id}>
-        {r.image_data ? <Image src={r.image_data} alt="" width={64} height={64} unoptimized /> : <span className="cp-gift" aria-hidden="true">✦</span>}
+        {r.image_data ? <Image src={r.image_data} alt="" width={64} height={64} unoptimized /> : <span className="cp-gift" aria-hidden="true"><UiIcon name="gift" size={26}/></span>}
         <div><h3>{r.name}</h3>{r.description && <p>{r.description}</p>}<p>{n(r.cost)} {unit}</p><span className={`cp-badge ${unlocked ? "available" : ""}`}>{!r.active ? w.retired : unlocked ? w.available : w.locked}</span>{r.redeemed>0 && <span className="cp-badge">{w.redeemed} · {n(r.redeemed)}</span>}</div>
       </article>;
     })}</section>}

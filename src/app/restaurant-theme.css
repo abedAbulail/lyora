@@ -3,7 +3,7 @@ html .rw-root.rw-tenant-theme { background: var(--brand-light); color: var(--bra
 html .rw-tenant-theme a { color: var(--brand-link); }
 html .rw-tenant-theme .rw-sidebar { background: linear-gradient(165deg, var(--brand-primary), var(--brand-sidebar-shade)); color: var(--brand-on-primary); scrollbar-color: color-mix(in srgb, var(--brand-on-primary) 35%, transparent) transparent; }
 html .rw-tenant-theme .rw-sidebar :is(small, a, .rw-sidebar-bottom > a) { color: var(--brand-on-primary); }
-html .rw-tenant-theme .rw-sidebar .rw-brand { background: #faf5ff; }
+html .rw-tenant-theme .rw-sidebar .rw-brand { background: #ede7f6; }
 html .rw-tenant-theme .rw-sidebar nav a:hover { color: var(--brand-on-primary); background: color-mix(in srgb, var(--brand-on-primary) 12%, transparent); }
 html .rw-tenant-theme .rw-sidebar nav a[aria-current="page"] { background: var(--brand-surface); color: var(--brand-deep); }
 html .rw-tenant-theme .rw-sidebar-bottom { border-color: color-mix(in srgb, var(--brand-on-primary) 25%, transparent); }
@@ -11,8 +11,8 @@ html .rw-tenant-theme :is(button, .rw-button):not(.rw-danger, .rw-secondary, .rw
 html .rw-tenant-theme :is(.rw-topbar-avatar, .rw-preview-button) { background: var(--brand-primary); color: var(--brand-on-primary); }
 html .rw-root.rw-tenant-theme .rw-sidebar-bottom button { background: transparent; color: var(--brand-on-primary); border-color: color-mix(in srgb, var(--brand-on-primary) 40%, transparent); }
 html .rw-tenant-theme .rw-language-switch { background: var(--brand-surface); color: var(--brand-link); border-color: var(--brand-line); }
-html .rw-tenant-theme .rw-subscription { color: #584514; }
-html .rw-tenant-theme .rw-subscription p { color: #6d571e; }
+html .rw-tenant-theme .rw-subscription { color: #1c1233; }
+html .rw-tenant-theme .rw-subscription p { color: #3a1d5c; }
 html .rw-tenant-theme :is(.rw-secondary, .rw-sidebar-toggle) { color: var(--brand-link); background: var(--brand-surface); }
 html .rw-tenant-theme :is(.rw-topbar-symbol, .rw-team-icon, .rw-employee-avatar, .rw-balance-pill, .cp-symbol, .cp-gift) { background: var(--brand-tint); color: var(--brand-link); }
 html .rw-tenant-theme :is(input, select, textarea) { accent-color: var(--brand-primary); color: var(--brand-deep); background: var(--brand-surface); }
@@ -29,7 +29,7 @@ html .rw-tenant-theme .cp-tabs { background: var(--brand-tint); }
 html .rw-root.rw-tenant-theme .cp-tabs button { background: transparent; color: var(--brand-muted); border-color: transparent; }
 html .rw-root.rw-tenant-theme .cp-tabs button[aria-current] { background: var(--brand-surface); color: var(--brand-deep); }
 html .rw-root.rw-tenant-theme :is(.cp-sync, .cp-heading) button { background: var(--brand-surface); color: var(--brand-link); border-color: var(--brand-line); }
-html .rw-tenant-theme .cp-brand { background: #faf5ff; border-radius: 12px; padding: 8px 12px; }
+html .rw-tenant-theme .cp-brand { background: #ede7f6; border-radius: 12px; padding: 8px 12px; }
 html .rw-tenant-theme .cp-restaurant-brand { background: var(--brand-surface); border: 1px solid var(--brand-line); max-width: 55%; }
 .cp-restaurant-logo { display: block; width: auto; height: 56px; max-width: 160px; object-fit: contain; }
 .cp-brand .cp-restaurant-name { font-size: 19px; letter-spacing: 0; line-height: 1.6; overflow-wrap: anywhere; }

@@ -16,13 +16,13 @@ export function restaurantSettingsFields(
       name: "primaryColor",
       label: "primaryColor",
       type: "color",
-      value: get("primary_color", "#4a0086"),
+      value: get("primary_color", "#28004f"),
     },
     {
       name: "secondaryColor",
       label: "secondaryColor",
       type: "color",
-      value: get("secondary_color", "#efdeff"),
+      value: get("secondary_color", "#e9d5e8"),
     },
     {
       name: "textColor",

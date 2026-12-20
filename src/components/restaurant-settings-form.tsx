@@ -8,16 +8,16 @@ import { text, type Language } from "@/lib/restaurant-i18n";
 function BrandColor({ name, label, value, onChange }: { name: string; label: string; value: string; onChange: (value: string) => void }) {
   const id = useId();
   return <div className="rw-color-field"><label htmlFor={id}>{label}</label><div>
-    <input type="color" aria-label={`${label} — color picker`} value={/^#[\da-f]{6}$/i.test(value) ? value : "#000000"} onChange={event => onChange(event.target.value)} />
+    <input type="color" aria-label={`${label} — color picker`} value={/^#[\da-f]{6}$/i.test(value) ? value : "#1c1233"} onChange={event => onChange(event.target.value)} />
     <input id={id} name={name} value={value} required pattern="#[0-9a-fA-F]{6}" maxLength={7} dir="ltr" onChange={event => onChange(event.target.value)} spellCheck={false} />
   </div></div>;
 }
 
 export function RestaurantSettingsForm({ storeId, fields, lang }: { storeId: string; fields: RestaurantField[]; lang: Language }) {
   const ar = lang === "ar";
-  const [primary, setPrimary] = useState(String(fields.find(field => field.name === "primaryColor")?.value ?? "#4a0086"));
-  const [secondary, setSecondary] = useState(String(fields.find(field => field.name === "secondaryColor")?.value ?? "#efdeff"));
-  const [textColor, setTextColor] = useState(String(fields.find(field => field.name === "textColor")?.value ?? "#000000"));
+  const [primary, setPrimary] = useState(String(fields.find(field => field.name === "primaryColor")?.value ?? "#28004f"));
+  const [secondary, setSecondary] = useState(String(fields.find(field => field.name === "secondaryColor")?.value ?? "#e9d5e8"));
+  const [textColor, setTextColor] = useState(String(fields.find(field => field.name === "textColor")?.value ?? "#1c1233"));
   const group = (names: string[]) => fields.filter(field => names.includes(field.name));
   return <div className="rw-settings-editor"><RestaurantForm action="settings" storeId={storeId} label="save" lang={lang}>
     <section className="rw-card rw-settings-section" id="restaurant-identity">

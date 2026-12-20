@@ -46,7 +46,7 @@
   color:var(--brand-muted)
 }
 .cp-heading button {
-  background:white;
+  background:#ede7f6;
   color:var(--brand-muted);
   border-color:var(--brand-line);
   font-size:12px
@@ -65,9 +65,9 @@
   color:var(--brand-muted)
 }
 .cp-tabs button[aria-current] {
-  background:white;
+  background:#ede7f6;
   color:var(--brand-deep);
-  box-shadow:0 2px 6px #0000000a
+  box-shadow:0 2px 6px #1c12330a
 }
 .cp-sync {
   display:flex;
@@ -124,7 +124,7 @@
   font-size:12px
 }
 .cp-progress {
-  border-top:1px solid #00000015;
+  border-top:1px solid #1c123315;
   padding-top:22px;
   margin-top:22px
 }
@@ -146,7 +146,7 @@
   accent-color:var(--brand-deep)
 }
 .cp-progress progress::-webkit-progress-bar {
-  background:#00000010
+  background:#1c123310
 }
 .cp-progress progress::-webkit-progress-value {
   background:var(--brand-deep);
@@ -175,7 +175,7 @@
 }
 .cp-stamps .collected {
   background:var(--brand-deep);
-  color:white;
+  color:#ede7f6;
   border-style:solid
 }
 .cp-reward-link {
@@ -248,8 +248,8 @@
   margin-inline-end:6px
 }
 .cp-badge.available {
-  background:#edf5ee;
-  color:#386943
+  background:#ede7f6;
+  color:#3a1d5c
 }
 .cp-history {
   padding:24px!important
@@ -287,7 +287,7 @@
   flex-shrink:0
 }
 .cp-history .cp-positive {
-  color:#386943
+  color:#3a1d5c
 }
 .cp-history article p {
   font-size:11px;
@@ -342,7 +342,7 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
 .cp-login .rw-form > p { margin:0; font-size:12px; line-height:1.9; }
 .cp-preview {
   padding:10px;
-  background:#fff7df
+  background:#ede7f6
 }
 .cp-footer {
   padding:35px 0 5px;
@@ -361,7 +361,7 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
   align-items:center;
   justify-content:space-between;
   padding:24px;
-  background:white;
+  background:#ede7f6;
   border:1px solid var(--brand-line);
   border-radius:12px
 }
@@ -412,7 +412,7 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
 .cp-member-card > header { padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--brand-line); background:var(--brand-tint); }
 .cp-member-card header span { font-size:10px; font-weight:650; letter-spacing:1px; color:var(--brand-muted); }
 .rw-root .cp-member-card h2 { font-size:22px; margin:6px 0 0; line-height:1.6; }
-.rw-root .cp-member-logo { object-fit:contain; border-radius:12px; background:#fff; padding:4px; flex-shrink:0; }
+.rw-root .cp-member-logo { object-fit:contain; border-radius:12px; background:#ede7f6; padding:4px; flex-shrink:0; }
 .cp-member-body { padding:28px; display:grid; grid-template-columns:minmax(0,1fr) 184px; align-items:center; gap:28px; }
 .cp-member-person { min-width:0; }
 .cp-member-person > span { display:block; font-size:11px; color:var(--brand-muted); margin-bottom:6px; }
@@ -420,18 +420,18 @@ html .rw-root .cp-login .cp-phone-control input { min-width:0; flex:1; width:0; 
 .cp-member-person > b { display:inline-block; font-size:18px; letter-spacing:.4px; font-weight:600; overflow-wrap:anywhere; }
 .cp-member-person > p { font-size:12px; line-height:1.9; margin:20px 0 0; }
 .cp-member-code { text-align:center; }
-.rw-root .cp-member-code img { background:white; display:block; width:184px; max-width:100%; height:auto; border-radius:14px; }
+.rw-root .cp-member-code img { background:#ede7f6; display:block; width:184px; max-width:100%; height:auto; border-radius:14px; }
 .cp-member-code > span { display:block; font-size:10px; color:var(--brand-muted); margin-top:12px; }
 .cp-wallet-actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
-html .rw-root.rw-tenant-theme .cp-wallet-actions button { background:#171717; color:white; border:1px solid #343434; border-radius:13px; min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:12px; }
+html .rw-root.rw-tenant-theme .cp-wallet-actions button { background:#1c1233; color:#ede7f6; border:1px solid #1c1233; border-radius:13px; min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:12px; }
 .cp-wallet-actions button > span { font-size:14px; font-weight:600; }
-.cp-wallet-actions button > small { font-size:10px; color:#c5c5c5; }
+.cp-wallet-actions button > small { font-size:10px; color:#dcd1eb; }
 .cp-wallet-actions button:disabled { opacity:.6; }
 .cp-add-phone { margin-top:12px; }
 html .rw-root.rw-tenant-theme .cp-add-phone-button { width:100%; display:flex; flex-direction:column; align-items:center; gap:5px; min-height:64px; border:1px solid var(--brand-primary); border-radius:13px; background:var(--brand-tint); color:var(--brand-deep); padding:14px; font-weight:700; }
 .cp-add-phone-button small { font-size:11px; font-weight:400; }
-.cp-phone-dialog { width:min(480px, calc(100% - 32px)); max-height:calc(100dvh - 40px); padding:0; border:1px solid var(--brand-line); border-radius:24px; background:var(--brand-surface); color:var(--brand-deep); box-shadow:0 24px 80px #0003; font:inherit; }
-.cp-phone-dialog::backdrop { background:#0008; backdrop-filter:blur(4px); }
+.cp-phone-dialog { width:min(480px, calc(100% - 32px)); max-height:calc(100dvh - 40px); padding:0; border:1px solid var(--brand-line); border-radius:24px; background:var(--brand-surface); color:var(--brand-deep); box-shadow:0 24px 80px #1c123333; font:inherit; }
+.cp-phone-dialog::backdrop { background:#1c123388; backdrop-filter:blur(4px); }
 .cp-phone-dialog-content { padding:24px; }
 .cp-phone-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .cp-phone-dialog h2 { margin:0; font-size:21px; line-height:1.6; letter-spacing:normal; }
@@ -447,7 +447,7 @@ html .rw-root.rw-tenant-theme .cp-phone-platforms button[aria-pressed="true"] { 
 html .rw-root.rw-tenant-theme .cp-phone-done { width:100%; padding:12px; border:0; border-radius:12px; background:var(--brand-primary); color:var(--brand-on-primary); font-weight:700; }
 @media (display-mode:standalone) { .cp-add-phone { display:none; } }
 .rw-root .cp-wallet-note { font-size:11px; text-align:center; line-height:1.9; margin:14px 0 0; }
-.rw-root .cp-wallet-error { font-size:12px; line-height:1.8; color:#a72b3b; background:#fff0f2; border-radius:10px; padding:12px; }
+.rw-root .cp-wallet-error { font-size:12px; line-height:1.8; color:#622e91; background:#ede7f6; border-radius:10px; padding:12px; }
 .cp-root .cp-heading { padding:12px 0 8px; }
 .cp-heading h1 { font-size:clamp(25px,4vw,34px); }
 @media(max-width:520px) {

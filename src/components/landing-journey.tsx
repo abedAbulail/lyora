@@ -7,11 +7,11 @@ import styles from "@/app/landing.module.css";
 const desktopRoute = "M100 208 C200 208 200 320 300 320 S400 208 500 208 S600 320 700 320 S800 208 900 208 S1000 320 1100 320";
 const mobileRoute = "M30 124 C42 178 42 234 30 288 S18 398 30 452 S42 562 30 616 S18 726 30 780 S42 890 30 944";
 
-// Each leg eases in and out, with a 1.2-second rest at every card.
-// The narrow layout measures its stops so the route follows wrapped text.
-const journeyKeyPoints = "0;0;0.2;0.2;0.4;0.4;0.6;0.6;0.8;0.8;1;1";
-const journeyKeyTimes = "0;0.03;0.194;0.224;0.388;0.418;0.582;0.612;0.776;0.806;0.97;1";
-const journeyKeySplines = Array.from({ length: 11 }, (_, i) => i % 2 === 0 ? "0 0 1 1" : "0.42 0 0.58 1").join(";");
+// One shared clock drives both the arrow and the card highlight.
+const legDuration = 7.76;
+const stopDuration = 1.2;
+const journeyDuration = 40;
+const initialMobileKeyPoints = "0;0;0.2;0.2;0.4;0.4;0.6;0.6;0.8;0.8;1;1";
 
 function StepIcon({ step }: { step: number }) {
   const drawings = [
@@ -30,11 +30,15 @@ export function LandingJourney({ lang }: { lang: "ar" | "en" }) {
   const t = (arabic: string, english: string) => ar ? arabic : english;
   const section = useRef<HTMLElement>(null);
   const map = useRef<HTMLDivElement>(null);
-  const desktop = useRef<SVGSVGElement>(null);
-  const mobile = useRef<SVGSVGElement>(null);
+  const desktopPath = useRef<SVGPathElement>(null);
+  const mobilePath = useRef<SVGPathElement>(null);
+  const desktopArrow = useRef<SVGGElement>(null);
+  const mobileArrow = useRef<SVGGElement>(null);
+  const elapsed = useRef(0);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(true);
-  const [mobileGeometry, setMobileGeometry] = useState({ path: mobileRoute, width: 360, height: 1170, keyPoints: journeyKeyPoints });
+  const [activeStep, setActiveStep] = useState(-1);
+  const [mobileGeometry, setMobileGeometry] = useState({ path: mobileRoute, width: 360, height: 1170, keyPoints: initialMobileKeyPoints });
   useEffect(() => {
     const element = map.current;
     if (!element) return;
@@ -80,11 +84,39 @@ export function LandingJourney({ lang }: { lang: "ar" | "en" }) {
     return () => { observer.disconnect(); preference.removeEventListener("change", update); };
   }, []);
   useEffect(() => {
-    for (const svg of [desktop.current, mobile.current]) {
-      if (reduced || !inView) svg?.pauseAnimations();
-      else svg?.unpauseAnimations();
-    }
-  }, [reduced, inView]);
+    const small = window.matchMedia("(max-width: 1200px)").matches;
+    const pathElement = small ? mobilePath.current : desktopPath.current;
+    const arrowElement = small ? mobileArrow.current : desktopArrow.current;
+    if (!pathElement || !arrowElement) return;
+    if (reduced || !inView) return;
+    const totalLength = pathElement.getTotalLength();
+    const positions = (small ? mobileGeometry.keyPoints : "0;0;0.2;0.2;0.4;0.4;0.6;0.6;0.8;0.8;1;1")
+      .split(";").map(Number).filter((_, index) => index % 2 === 0);
+    const stops = positions.map(position => position * totalLength);
+    const renderFrame = (time: number) => {
+      if (lastTime) elapsed.current = (elapsed.current + time - lastTime) % (journeyDuration * 1000);
+      lastTime = time;
+      const seconds = elapsed.current / 1000;
+      const step = Math.min(5, Math.floor(seconds / legDuration));
+      const withinLeg = seconds - step * legDuration;
+      let distance = stops[step] ?? 0;
+      if (step < 5 && withinLeg > stopDuration) {
+        const progress = Math.min(1, (withinLeg - stopDuration) / (legDuration - stopDuration));
+        const eased = progress * progress * (3 - 2 * progress);
+        distance += ((stops[step + 1] ?? totalLength) - distance) * eased;
+      }
+      const point = pathElement.getPointAtLength(distance);
+      const ahead = pathElement.getPointAtLength(Math.min(totalLength, distance + 1));
+      const angle = Math.atan2(ahead.y - point.y, ahead.x - point.x) * 180 / Math.PI;
+      arrowElement.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${angle})`);
+      const nextActive = withinLeg <= stopDuration || step === 5 ? step : -1;
+      setActiveStep(current => current === nextActive ? current : nextActive);
+      frame = requestAnimationFrame(renderFrame);
+    };
+    let lastTime = 0;
+    let frame = requestAnimationFrame(renderFrame);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, reduced, mobileGeometry]);
   const steps = [
     { title: t("سجّل مطعمك", "Register your restaurant"), copy: t("أنشئ حسابك وأضف اسم مطعمك وهويته، واختر النقاط أو الأختام.", "Create your account, add your restaurant’s identity, and choose points or stamps.") },
     { title: t("أنشئ المكافآت", "Create your rewards"), copy: t("أضف الجوائز التي يحبّها عملاؤك، وحدّد الرصيد المطلوب لكل مكافأة.", "Add rewards your customers will love and set the credit needed to redeem them.") },
@@ -101,16 +133,16 @@ export function LandingJourney({ lang }: { lang: "ar" | "en" }) {
     return <><svg className={`${className} ${styles.routeTrack}`} viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true">
       <g transform={transform}>
         <path d={path} fill="none" stroke="var(--border)" strokeWidth={small ? 7 : 12}/>
-        <path d={path} fill="none" stroke="#4a0086" strokeWidth={small ? 1.5 : 2} strokeDasharray={small ? "3 7" : "5 9"} strokeLinecap="round"/>
+        <path d={path} fill="none" stroke="#480182" strokeWidth={small ? 1.5 : 2} strokeDasharray={small ? "3 7" : "5 9"} strokeLinecap="round"/>
       </g>
-    </svg><svg ref={small ? mobile : desktop} className={className} viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true">
+    </svg><svg className={className} viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true">
       <g transform={transform}>
-        <g><animateMotion path={path} dur="40s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints={small ? mobileGeometry.keyPoints : journeyKeyPoints} keyTimes={journeyKeyTimes} keySplines={journeyKeySplines}/>
-          {!reduced && <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.003;0.023;0.98;0.997;1" begin="0s" dur="40s" repeatCount="indefinite"/>}
+        <path ref={small ? mobilePath : desktopPath} d={path} fill="none" stroke="none"/>
+        <g ref={small ? mobileArrow : desktopArrow} transform={small ? "translate(30 124)" : "translate(100 208)"}>
           <g transform={small ? "scale(.72)" : undefined}>
-            <circle r="22" fill="#f4b400" stroke="#f8f7f5" strokeWidth="5"/>
-            <path d="m-10-9 22 9-22 9 5-9Z" fill="#2a0053"/>
-            <path d="M-5 0h13" stroke="#f8f7f5" strokeWidth="1.5"/>
+            <circle r="22" fill="#f2b201" stroke="#ede7f6" strokeWidth="5"/>
+            <path d="m-10-9 22 9-22 9 5-9Z" fill="#28004f"/>
+            <path d="M-5 0h13" stroke="#ede7f6" strokeWidth="1.5"/>
           </g>
         </g>
       </g>
@@ -128,7 +160,7 @@ export function LandingJourney({ lang }: { lang: "ar" | "en" }) {
       <ol className={styles.islands}>
         {steps.map((step, i) => <li key={step.title} style={{ "--step": i } as React.CSSProperties}>
           <span className={styles.stepPin} aria-hidden="true">{i + 1}</span>
-          <div className={styles.islandCard}>
+          <div className={`${styles.islandCard} ${activeStep === i ? styles.activeIsland : ""}`}>
             <div className={styles.islandTop}><span>{t("الخطوة", "STEP")} 0{i + 1}</span><b><StepIcon step={i}/></b></div>
             <h3>{step.title}</h3><p>{step.copy}</p>
           </div>

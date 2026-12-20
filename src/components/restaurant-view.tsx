@@ -22,14 +22,15 @@ import { requireUser } from "@/server/auth/session";
 import { withIdentityTransaction } from "@/server/db";
 import { customerPath } from "@/modules/customers/portal";
 import { RestaurantCustomerLink } from "./restaurant-customer-link";
+import { UiIcon, type IconName } from "./ui-icon";
 
-const links: [string, TextKey, string][] = [
-  ["", "dashboard", "▦"],
-  ["employees", "employees", "♙"],
-  ["customers", "customers", "⌕"],
-  ["rewards", "rewards", "✦"],
-  ["activity", "activity", "≡"],
-  ["settings", "settings", "⚙"],
+const links: [string, TextKey, IconName][] = [
+  ["", "dashboard", "dashboard"],
+  ["employees", "employees", "users"],
+  ["customers", "customers", "search"],
+  ["rewards", "rewards", "rewards"],
+  ["activity", "activity", "activity"],
+  ["settings", "settings", "settings"],
 ];
 export function RestaurantShell({
   store,
@@ -66,7 +67,7 @@ export function RestaurantShell({
                   href={base + (path ? "/" + path : "") + "?lang=" + lang}
                   aria-current={path === section ? "page" : undefined}
                 >
-                  <span aria-hidden="true">{icon}</span>
+                  <span aria-hidden="true"><UiIcon name={icon}/></span>
                   {text(lang, key)}
                 </Link>
               ))}
@@ -205,8 +206,8 @@ function RestaurantCharts({ counts, lang }: { counts: Record<string, number | st
   const ar = lang === "ar";
   const units = [
     { key: "earnedToday", label: "earnedToday" as const, color: "var(--brand-royal)", short: ar ? "المضافة" : "Added" },
-    { key: "redeemedToday", label: "redeemedToday" as const, color: "var(--brand-chart-2, #9460bd)", short: ar ? "المستبدلة" : "Redeemed" },
-    { key: "deductedToday", label: "deductedToday" as const, color: "var(--brand-chart-3, #cfb2e5)", short: ar ? "المخصومة" : "Deducted" },
+    { key: "redeemedToday", label: "redeemedToday" as const, color: "var(--brand-chart-2, #622e91)", short: ar ? "المستبدلة" : "Redeemed" },
+    { key: "deductedToday", label: "deductedToday" as const, color: "var(--brand-chart-3, #dcd1eb)", short: ar ? "المخصومة" : "Deducted" },
   ];
   const number = (key: string) => Math.max(0, Number(counts[key] ?? 0));
   const max = Math.max(1, ...units.map(item => number(item.key)));
@@ -235,13 +236,13 @@ function RestaurantCharts({ counts, lang }: { counts: Record<string, number | st
         <svg viewBox="0 0 160 160" className="rw-disc" role="img" aria-label={`${text(lang, "activeEmployees")}: ${formatUnits(counts.activeEmployees, lang)}. ${text(lang, "inactiveEmployees")}: ${formatUnits(counts.inactiveEmployees, lang)}`}>
           <circle cx="80" cy="80" r="64" fill="none" stroke="var(--brand-tint)" strokeWidth="20" />
           {total > 0 && <>
-            <circle cx="80" cy="80" r="64" fill="none" stroke="var(--brand-chart-2, #b28ad1)" strokeWidth="20" />
+            <circle cx="80" cy="80" r="64" fill="none" stroke="var(--brand-chart-2, #dcd1eb)" strokeWidth="20" />
             <circle cx="80" cy="80" r="64" fill="none" stroke="var(--brand-royal)" strokeWidth="20" pathLength="100" strokeDasharray={`${activePercent} ${100 - activePercent}`} transform="rotate(-90 80 80)" />
           </>}
         </svg>
         <div className="rw-disc-center"><strong>{formatUnits(counts.employees, lang)}</strong><span>{text(lang, "employeesTotal")}</span></div>
       </div>
-      <ul className="rw-chart-legend">{[{ key: "activeEmployees", label: "activeEmployees" as const, color: "var(--brand-royal)" }, { key: "inactiveEmployees", label: "inactiveEmployees" as const, color: "var(--brand-chart-2, #b28ad1)" }].map(item => <li key={item.key}><span className="rw-chart-key" style={{ background: item.color }} /><span>{text(lang, item.label)}</span><strong>{formatUnits(counts[item.key], lang)}</strong><small>{total ? Math.round(number(item.key) / total * 100) : 0}%</small></li>)}</ul>
+      <ul className="rw-chart-legend">{[{ key: "activeEmployees", label: "activeEmployees" as const, color: "var(--brand-royal)" }, { key: "inactiveEmployees", label: "inactiveEmployees" as const, color: "var(--brand-chart-2, #dcd1eb)" }].map(item => <li key={item.key}><span className="rw-chart-key" style={{ background: item.color }} /><span>{text(lang, item.label)}</span><strong>{formatUnits(counts[item.key], lang)}</strong><small>{total ? Math.round(number(item.key) / total * 100) : 0}%</small></li>)}</ul>
       {!total && <p className="rw-chart-note">{ar ? "لم تتم إضافة موظفين بعد." : "No employees added yet."}</p>}
     </section>
   </div>;
@@ -337,7 +338,7 @@ export function CustomerTable({
       </table>
     </div>
   ) : (
-    <div className="rw-directory-empty"><span className="rw-team-empty-symbol" aria-hidden="true">⌕</span><h3>{lang === "ar" ? "لا يوجد عملاء مطابقون" : "No customers found"}</h3><p>{lang === "ar" ? "جرب رقم هاتف آخر أو أضف عميلًا جديدًا." : "Try another phone number or register a new customer."}</p></div>
+    <div className="rw-directory-empty"><span className="rw-team-empty-symbol" aria-hidden="true"><UiIcon name="search" size={38}/></span><h3>{lang === "ar" ? "لا يوجد عملاء مطابقون" : "No customers found"}</h3><p>{lang === "ar" ? "جرب رقم هاتف آخر أو أضف عميلًا جديدًا." : "Try another phone number or register a new customer."}</p></div>
   );
 }
 export function PageLinks({

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { UiIcon } from "@/components/ui-icon";
 import styles from "@/app/landing.module.css";
 
 export function LandingWorkspace({ lang }: { lang: "ar" | "en" }) {
@@ -32,7 +33,7 @@ export function LandingWorkspace({ lang }: { lang: "ar" | "en" }) {
           </div> : <div className={styles.activityExamples}>
             {[{ title: t("إضافة نقاط", "Points added"), detail: t("زيارة العميل", "Customer visit"), value: "+25" }, { title: t("استبدال مكافأة", "Reward redeemed"), detail: t("قهوة على حسابنا", "Coffee on the house"), value: "−100" }, { title: t("إضافة نقاط", "Points added"), detail: t("زيارة العميل", "Customer visit"), value: "+50" }].map((event, i) => <div key={i}><span className={styles.activityDot}/><div><strong>{event.title}</strong><small>{event.detail}</small></div><b dir="ltr">{event.value}</b></div>)}
           </div>}
-          <div className={styles.windowFooter}><span aria-hidden="true">✦</span>{t("كل التفاصيل، أقرب إليك.", "All the details, a little closer.")}</div>
+          <div className={styles.windowFooter}><span aria-hidden="true"><UiIcon name="sparkle" size={15}/></span>{t("كل التفاصيل، أقرب إليك.", "All the details, a little closer.")}</div>
         </div>
       </div>
     </div>

@@ -15,6 +15,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const lang = (await searchParams).lang === "en" ? "en" : "ar";
   const directory = new URL("/customer", process.env.AUTH_URL ?? "http://localhost:3000");
   directory.searchParams.set("lang", lang);
-  const qr = await QRCode.toDataURL(directory.href, { width: 128, margin: 1, color: { dark: "#2A0053", light: "#FFFFFF" } });
+  const qr = await QRCode.toDataURL(directory.href, { width: 128, margin: 1, color: { dark: "#28004f", light: "#ede7f6" } });
   return <div className={`${jakarta.variable} ${arabic.variable}`}><LandingPage key={lang} lang={lang} qr={qr}/></div>;
 }

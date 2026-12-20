@@ -13,12 +13,12 @@ function luminance(color: string) {
 }
 function contrast(a: string, b: string) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
 export function restaurantTheme(branding: RestaurantBranding = {}): CSSProperties {
-  const primary = validColor(branding.primary_color, "#4a0086");
-  const secondary = validColor(branding.secondary_color, "#efdeff");
+  const primary = validColor(branding.primary_color, "#28004f");
+  const secondary = validColor(branding.secondary_color, "#e9d5e8");
   const dark = luminance(secondary) < .179;
-  const surface = mix(secondary, dark ? "#000000" : "#ffffff", dark ? .1 : .78);
-  const ink = validColor(branding.text_color, dark ? "#ffffff" : "#000000");
-  const onPrimary = contrast(primary, "#ffffff") >= contrast(primary, "#000000") ? "#ffffff" : "#000000";
+  const surface = mix(secondary, dark ? "#1c1233" : "#ede7f6", dark ? .1 : .78);
+  const ink = validColor(branding.text_color, dark ? "#ede7f6" : "#1c1233");
+  const onPrimary = contrast(primary, "#ede7f6") >= contrast(primary, "#1c1233") ? "#ede7f6" : "#1c1233";
   let link = primary;
   for (let step = 1; contrast(link, surface) < 4.5 && step <= 10; step++) link = mix(primary, ink, step / 10);
   if (typeof branding.text_color === "string" && /^#[\da-f]{6}$/i.test(branding.text_color)) link = branding.text_color;
@@ -27,9 +27,9 @@ export function restaurantTheme(branding: RestaurantBranding = {}): CSSPropertie
     "--brand-deep": ink, "--brand-on-primary": onPrimary, "--brand-link": link,
     "--brand-surface": surface, "--brand-tint": mix(surface, primary, .16),
     "--brand-muted": mix(surface, ink, .73), "--brand-line": mix(surface, ink, .22),
-    "--brand-sidebar-shade": mix(primary, onPrimary === "#ffffff" ? "#000000" : "#ffffff", .16),
+    "--brand-sidebar-shade": mix(primary, onPrimary === "#ede7f6" ? "#1c1233" : "#ede7f6", .16),
     "--brand-chart-2": mix(primary, surface, .32), "--brand-chart-3": mix(primary, surface, .58),
-    "--brand-yellow": link, "--brand-shadow": `0 6px 24px ${mix(primary, "#000000", .4)}0a`,
+    "--brand-yellow": link, "--brand-shadow": `0 6px 24px ${mix(primary, "#1c1233", .4)}0a`,
     colorScheme: dark ? "dark" : "light",
   } as CSSProperties;
 }

@@ -8,16 +8,17 @@ import {
 } from "./admin-controls";
 import type { AdminRow } from "@/server/admin-data";
 import type { AdminFilters, Dataset } from "@/modules/accounts/admin";
+import { UiIcon, type IconName } from "./ui-icon";
 
-export const navigation = [
-  ["", "Dashboard", "▦"],
-  ["businesses", "Businesses", "▤"],
-  ["employees", "Employees", "♙"],
-  ["subscriptions", "Subscriptions", "◷"],
-  ["payments", "Payments", "▣"],
-  ["activity", "Activity Logs", "≡"],
-  ["reports", "Reports & Exports", "↓"],
-  ["settings", "Settings", "⚙"],
+export const navigation: [string, string, IconName][] = [
+  ["", "Dashboard", "dashboard"],
+  ["businesses", "Businesses", "store"],
+  ["employees", "Employees", "users"],
+  ["subscriptions", "Subscriptions", "subscription"],
+  ["payments", "Payments", "payments"],
+  ["activity", "Activity Logs", "activity"],
+  ["reports", "Reports & Exports", "reports"],
+  ["settings", "Settings", "settings"],
 ];
 export function AdminShell({
   active,
@@ -42,7 +43,7 @@ export function AdminShell({
               href={"/admin" + (path ? "/" + path : "")}
               aria-current={active === path ? "page" : undefined}
             >
-              <span>{icon}</span>
+              <span><UiIcon name={icon}/></span>
               {label}
             </Link>
           ))}

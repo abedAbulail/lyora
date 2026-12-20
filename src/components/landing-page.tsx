@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import styles from "@/app/landing.module.css";
 import { LandingJourney } from "@/components/landing-journey";
 import { LandingWorkspace } from "@/components/landing-workspace";
 import { useLandingMotion } from "@/components/use-landing-motion";
 import { LandingLoyaltyPreview } from "@/components/landing-loyalty-preview";
+import { UiIcon, type IconName } from "@/components/ui-icon";
 
 function Logo({ small = false }: { small?: boolean }) {
   return <Image src="/lyora-logo.png" alt="Lyora" width={small ? 126 : 174} height={small ? 42 : 58} className={small ? styles.cardLogo : styles.brandLogo} sizes={small ? "126px" : "(max-width: 360px) 112px, (max-width: 800px) 132px, 174px"}/>;
@@ -31,7 +32,25 @@ export function LandingPage({ lang, qr }: { lang: "ar" | "en"; qr: string }) {
   const { pageRef, heroRef } = useLandingMotion();
   const ar = lang === "ar";
   const [mode, setMode] = useState<"stamps" | "points">("stamps");
+  const heroPointer = useRef<HTMLDivElement>(null);
+  const moveHero = (event: React.PointerEvent<HTMLElement>) => {
+    const hero = heroRef.current;
+    if (event.pointerType === "touch" || !hero || !heroPointer.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = hero.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - .5;
+    const y = (event.clientY - box.top) / box.height - .5;
+    hero.style.setProperty("--pointer-x", `${x.toFixed(3)}`);
+    hero.style.setProperty("--pointer-y", `${y.toFixed(3)}`);
+    hero.style.setProperty("--pointer-x-px", `${x * 24}px`);
+    hero.style.setProperty("--pointer-y-px", `${y * 18}px`);
+  };
+  const resetHero = () => { const hero = heroRef.current; if (!hero) return; hero.style.setProperty("--pointer-x", "0"); hero.style.setProperty("--pointer-y", "0"); hero.style.setProperty("--pointer-x-px", "0px"); hero.style.setProperty("--pointer-y-px", "0px"); };
   const t = (arabic: string, english: string) => ar ? arabic : english;
+  const sectors: { icon: IconName; label: string }[] = [
+    { icon: "cafe", label: t("المقاهي", "Cafés") }, { icon: "restaurant", label: t("المطاعم", "Restaurants") },
+    { icon: "shop", label: t("المتاجر", "Shops") }, { icon: "salon", label: t("الصالونات", "Salons") },
+    { icon: "bakery", label: t("الحلويات والمخابز", "Dessert & bakeries") }, { icon: "sparkle", label: t("أنشطة متنوعة", "More businesses") },
+  ];
   const register = `/restaurant/register?lang=${lang}`;
   const login = `/restaurant/login?lang=${lang}`;
   const features = [
@@ -50,19 +69,28 @@ export function LandingPage({ lang, qr }: { lang: "ar" | "en"; qr: string }) {
     <header className={styles.header}>
       <Link className={styles.brand} href={`/?lang=${lang}`} aria-label="Lyora"><Logo/></Link>
       <nav className={styles.navigation} aria-label={t("التنقل الرئيسي", "Main navigation")}>
-        <a href="#experience">{t("لماذا ليورا؟", "Why Lyora")}</a><a href="#how-it-works">{t("كيف تعمل", "How it works")}</a><Link href={`/customer?lang=${lang}`}>{t("بطاقة العميل", "Customer cards")}</Link>
+        <a href="#experience">{t("لماذا ليورا؟", "Why Lyora")}</a><a href="#how-it-works">{t("كيف تعمل", "How it works")}</a><a href="#pricing">{t("الأسعار", "Pricing")}</a><Link href={`/customer?lang=${lang}`}>{t("بطاقة العميل", "Customer cards")}</Link>
       </nav>
       <div className={styles.headerActions}>
         <Link className={styles.language} href={`?lang=${ar ? "en" : "ar"}`} hrefLang={ar ? "en" : "ar"}>{ar ? "EN" : "عربي"}</Link>
         <Link className={styles.loginLink} href={login}>{t("تسجيل الدخول", "Log in")}</Link>
         <Link className={styles.headerCta} href={register}>{t("ابدأ الآن", "Get started")}<Symbol name="arrow" className={styles.arrow}/></Link>
-        <details className={styles.mobileMenu}><summary aria-label={t("فتح القائمة", "Open navigation")}><Symbol name="menu"/></summary><nav aria-label={t("قائمة الهاتف", "Mobile navigation")}><a href="#experience">{t("لماذا ليورا؟", "Why Lyora")}</a><a href="#how-it-works">{t("كيف تعمل", "How it works")}</a><Link href={`/customer?lang=${lang}`}>{t("بطاقة العميل", "Customer cards")}</Link><Link href={login}>{t("تسجيل الدخول", "Log in")}</Link></nav></details>
+        <details className={styles.mobileMenu}><summary aria-label={t("فتح القائمة", "Open navigation")}><Symbol name="menu"/></summary><nav aria-label={t("قائمة الهاتف", "Mobile navigation")}><a href="#experience">{t("لماذا ليورا؟", "Why Lyora")}</a><a href="#how-it-works">{t("كيف تعمل", "How it works")}</a><a href="#pricing">{t("الأسعار", "Pricing")}</a><Link href={`/customer?lang=${lang}`}>{t("بطاقة العميل", "Customer cards")}</Link><Link href={login}>{t("تسجيل الدخول", "Log in")}</Link></nav></details>
       </div>
     </header>
 
     <main id="main">
-      <section ref={heroRef} className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.heroAtmosphere} aria-hidden="true"><span/><span/><span/><svg viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 260V180h55v-40h55v40h40v-80h85v30h40v90h35V70h95v150h40v-60h80v40h40V110h90v110h30v-70h75v110h40V130h85v65h35V70h95v150h50V160h65v55h40V90h90v120h40v-40h80v90Z" fill="currentColor"/><path d="M0 260v-45h75v-30h80v75h80v-60h100v60h90v-45h70v45h120v-65h85v65h100v-35h70v35h90v-70h80v70h100v-45h90v45h110v-60h100v60Z" fill="currentColor" opacity=".5"/></svg></div>
+      <section ref={heroRef} onPointerMove={moveHero} onPointerLeave={resetHero} className={styles.hero} aria-labelledby="hero-title">
+        <div ref={heroPointer} className={styles.heroPointer} aria-hidden="true"/>
+        <div className={styles.heroAtmosphere} aria-hidden="true"><span/><span/><span/><svg viewBox="0 0 1440 720" preserveAspectRatio="none">
+          <path d="M0 150C175 72 302 246 486 204s294-155 473-88 285 174 481 56v210c-205 100-317-67-491-83s-278 104-462 141S182 404 0 502Z" fill="#622e91" opacity=".23"/>
+          <path d="M0 386c188-138 320-95 488-14s278 66 428-27 291-113 524 25v244c-193-133-331-151-511-62s-284 92-463 20S181 451 0 624Z" fill="#622e91" opacity=".26"/>
+          <path d="M0 126C177 49 306 222 490 180s291-155 470-88 286 174 480 56" fill="none" stroke="#dcd1eb" strokeOpacity=".35" strokeWidth="2"/>
+          <path d="M0 361c188-138 320-95 488-14s278 66 428-27 291-113 524 25" fill="none" stroke="#dcd1eb" strokeOpacity=".28" strokeWidth="2"/>
+          <path d="M0 528c177-74 311 71 496 109s287-87 465-125 286 13 479 112" fill="none" stroke="#dcd1eb" strokeOpacity=".24" strokeWidth="2"/>
+          <path d="M0 610c92-66 162 83 260 18s157-76 250-12 157 76 250 12 157-76 250-12 157 76 250 12 140-58 180-24v116H0Z" fill="currentColor"/>
+          <path d="M0 662c88-46 166 55 260 5s166-45 260 5 166 45 260-5 166-45 260 5 166 45 260-5 140-16 140-16v64H0Z" fill="currentColor" opacity=".55"/>
+        </svg></div>
         <div className={styles.heroCopy}>
           <span className={styles.eyebrow}><span/>{t("علاقات أقرب. ولاء يدوم.", "GOOD CONNECTIONS. GREAT RETURNS.")}</span>
           <h1 id="hero-title">{t("أكثر من زيارة.", "More than a visit.")}<br/><span>{t("علاقة تستمر.", "A lasting connection.")}</span></h1>
@@ -72,12 +100,20 @@ export function LandingPage({ lang, qr }: { lang: "ar" | "en"; qr: string }) {
         </div>
 
         <div className={styles.productStage}>
+          <div className={styles.productHalo} aria-hidden="true"/>
+          <div className={styles.productDecor} aria-hidden="true">
+            <span className={styles.decorSpark}><UiIcon name="sparkle" size={25}/></span>
+            <span className={styles.decorReward}><UiIcon name="gift" size={20}/><span>{t("مكافأة جديدة", "REWARD UNLOCKED")}</span></span>
+            <span className={styles.decorPoints}><b dir="ltr">+120</b><small>{t("نقطة ولاء", "LOYALTY POINTS")}</small></span>
+          </div>
           <div className={styles.stageHeading}><span>{t("بطاقتك. بطريقتك.", "YOUR BRAND. THEIR EVERYDAY.")}</span><span className={styles.stageNumber}>LY / 01</span></div>
           <div className={styles.previewControls} role="group" aria-label={t("معاينة برنامج الولاء", "Loyalty program preview")}><button type="button" aria-pressed={mode==="stamps"} onClick={()=>setMode("stamps")}>{t("أختام", "Stamps")}</button><button type="button" aria-pressed={mode==="points"} onClick={()=>setMode("points")}>{t("نقاط", "Points")}</button></div>
-          <LandingLoyaltyPreview key={mode} mode={mode} lang={lang} qr={qr}/>
+          <div className={styles.phoneMockup} aria-label={t("بطاقة الولاء داخل الهاتف", "Loyalty card shown on a phone")}><div className={styles.phoneIsland}/><div className={styles.phoneStatus}><span>9:41</span><span className={styles.phoneSignals}><i/><i/><i/><b/></span></div><div className={styles.phoneScreen}><div className={styles.phoneWallet}><span>Lyora Wallet</span><span aria-hidden="true">•••</span></div><LandingLoyaltyPreview key={mode} mode={mode} lang={lang} qr={qr}/></div></div>
           <div className={styles.previewCaption}><span className={styles.captionDot}/>{t("معاينة توضيحية — برنامجك يحمل اسم مطعمك وهويته", "ILLUSTRATIVE PREVIEW · YOUR PROGRAM, YOUR IDENTITY")}</div>
-          <svg className={styles.orbit} viewBox="0 0 580 540" fill="none" aria-hidden="true"><path d="M72 451C-42 343 85 35 288 28c187-7 306 224 214 364-91 141-315 162-430 59Z" stroke="currentColor"/><path d="M103 461C-23 355 79 74 286 48c185-23 308 198 236 346" stroke="currentColor"/></svg>
         </div>
+        <svg className={styles.heroWaveEdge} viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 22C125 38 190 63 310 58S500 17 625 20s215 43 335 40 178-34 292-33 132 14 188 22V90H0Z" fill="var(--light)"/>
+        </svg>
       </section>
 
       <div className={styles.promiseStrip}><p>{t("ولاء يليق بكل عودة.", "MADE FOR THE WAY PEOPLE COME BACK.")}</p><span><Symbol name="coffee"/>{t("مطاعم ومقاهٍ", "Restaurants & cafés")}</span><span><Symbol name="gift"/>{t("نقاط وأختام ومكافآت", "Points, stamps & rewards")}</span><span><Symbol name="scan"/>{t("تجربة واحدة متصلة", "One connected experience")}</span></div>
@@ -85,15 +121,36 @@ export function LandingPage({ lang, qr }: { lang: "ar" | "en"; qr: string }) {
       <section id="experience" className={styles.features} aria-labelledby="features-title"><div className={styles.sectionHeading}><div><h2 id="features-title">{t("أبسط لفريقك.", "Simple for your team.")}<br/>{t("أقرب لعملائك.", "Meaningful for your customers.")}</h2></div><p>{t("كل جزء في ليورا يعمل مع الآخر، لتقضي وقتاً أقل في إدارة التفاصيل، ووقتاً أكثر في الاهتمام بعملائك.", "Every part of Lyora works together, so you spend less time managing the details and more time looking after your customers.")}</p></div><div className={styles.featureGrid}>{features.map((f,i)=><article key={f.icon}><div className={styles.featureTop}><Symbol name={f.icon}/><span>0{i+1}</span></div><h3>{f.title}</h3><p>{f.copy}</p></article>)}</div></section>
 
       <LandingWorkspace lang={lang}/>
+      <section id="pricing" className={styles.pricing}><div className={styles.journeyHeading}><span className={styles.kicker}>{t("باقات تسعير مرنة", "FLEXIBLE PLANS")}</span><h2>{t("خطة تناسب حجم نشاطك", "A plan that fits your business")}</h2><p>{t("ابدأ بتجربة مجانية ثم وسّع برنامج الولاء مع نمو فروعك.", "Start with a free trial, then grow your loyalty program as your business grows.")}</p></div><div className={styles.planGrid}>{[
+        {name:"FREE",price:"$0",audience:t("تجربة 14 يومًا","14-day trial"),items:[t("فرع واحد وبطاقة ولاء واحدة","1 branch and loyalty card"),t("نظام نقاط وأختام ومكافآت","Points, stamps and rewards"),t("بطاقة رقمية ودعم المحافظ","Digital card and wallet support"),t("لوحة رئيسية وإدارة الفريق","Dashboard and team management")]},
+        {name:"GROW",price:"$25",audience:t("للمشاريع الناشئة","For growing businesses"),items:[t("فرع واحد وبطاقات ولاء متعددة","1 branch with multiple loyalty cards"),t("تصميم هوية رقمية لبطاقاتك","Branded digital loyalty cards"),t("حسابات مستقلة للموظفين","Individual staff accounts"),t("إدارة الولاء والتحليلات","Loyalty management and analytics")]},
+        {name:"THRIVE",price:"$49",audience:t("للشركات المتوسطة · الأكثر طلبًا","Mid-sized businesses · Popular"),items:[t("حتى 3 فروع و3 بطاقات ولاء لكل فرع","Up to 3 branches and 3 cards each"),t("تخصيص البرامج لكل فرع","Programs tailored to each branch"),t("إدارة الموظفين وسجل العمليات","Staff management and activity logs"),t("15 إشعارًا للزبائن شهريًا","15 customer notifications monthly")]},
+        {name:"SCALE",price:"$79",audience:t("لتعدد الفروع","For multiple locations"),items:[t("حتى 5 فروع وبطاقات متعددة","Up to 5 branches with multiple cards"),t("برامج ولاء مخصصة لكل فرع","Loyalty programs tailored by branch"),t("صلاحيات الموظفين حسب الدور","Role-based staff permissions"),t("15 إشعارًا للزبائن شهريًا","15 customer notifications monthly")]},
+        {name:"+SCALE",price:"$199",audience:t("للأنشطة الواسعة","For larger operations"),items:[t("حتى 10 فروع وبطاقات ولاء","Up to 10 branches and loyalty cards"),t("إدارة مركزية وموظفون بلا حدود","Central management and unlimited staff"),t("تحليلات متقدمة وتقارير مركزية","Advanced analytics and central reports"),t("20 إشعارًا للزبائن شهريًا","20 customer notifications monthly")]},
+        {name:"ENTERPRISE",price:t("مخصص","Custom"),audience:t("للمؤسسات الكبرى","For enterprise"),items:[t("عدد فروع وبرامج مخصص","Custom branches and programs"),t("حسابات موظفين وصلاحيات مخصصة","Custom staff accounts and permissions"),t("تقارير وتحليلات شاملة","Comprehensive reports and analytics"),t("خدمات مخصصة وخطة تشغيل متكاملة","Custom services and rollout plan")]}
+      ].map((plan,i)=><article key={plan.name} className={`${styles.planCard} ${i===2?styles.featuredPlan:""}`}><span className={styles.planAudience}>{plan.audience}</span><h3>{plan.name}</h3><div className={styles.planPrice}>{plan.price}<small>{plan.name==="ENTERPRISE"?"":t(" / شهريًا"," / month")}</small></div><ul>{plan.items.map(item=><li key={item}>{item}</li>)}</ul><Link href={plan.name==="ENTERPRISE"?"mailto:hello@lyora.com":register} className={i===2?styles.yellowButton:styles.planButton}>{plan.name==="ENTERPRISE"?t("تواصل مع المبيعات","Contact sales"):t("ابدأ الآن","Get started")}</Link></article>)}</div></section>
       <LandingJourney lang={lang}/>
+
+      <section className={styles.comparison} aria-labelledby="comparison-title"><div className={styles.sectionHeading}><div><span className={styles.kicker}>{t("مقارنة ذكية", "A smarter way to reward")}</span><h2 id="comparison-title">{t("ليه تستبدل الكروت الورقية؟", "Why switch from paper loyalty cards?")}</h2></div><p>{t("كل التقدم والمكافآت في محفظة العميل، جاهزة في كل زيارة.", "Keep every visit and reward together in the customer’s phone wallet.")}</p></div><div className={styles.compareGrid}><article className={styles.digitalCompare}><h3>{t("بطاقة Lyora الرقمية", "Lyora digital card")} <span>✓</span></h3><ul><li>{t("موجودة دائمًا في Apple Wallet وGoogle Wallet", "Always available in Apple Wallet and Google Wallet")}</li><li>{t("النقاط والأختام تتحدث مباشرة", "Points and stamps update instantly")}</li><li>{t("إشعارات وعروض على شاشة الهاتف", "Offers and updates reach the phone")}</li></ul></article><article className={styles.paperCompare}><h3>{t("الكروت الورقية القديمة", "Traditional paper cards")} <span>×</span></h3><ul><li>{t("تُنسى أو تضيع بسهولة", "Easy to forget or lose")}</li><li>{t("لا تمنحك صورة عن تفاعل العملاء", "No clear view of customer activity")}</li><li>{t("تحتاج طباعة متكررة", "Requires repeated printing")}</li></ul></article></div></section>
+
+      <section id="sectors" className={styles.sectors}><div className={styles.journeyHeading}><span className={styles.kicker}>{t("مصممة لكل نشاط تجاري", "MADE FOR EVERY KIND OF BUSINESS")}</span><h2>{t("تجربة ولاء تحمل طابعك", "A loyalty experience with your character")}</h2><p>{t("قهوة مختصة أو مطعم أو صالون؛ خصص برنامجًا يناسب زيارات عملائك.", "From cafés and restaurants to salons and shops, shape a program around your customers.")}</p></div><div className={styles.sectorPills}>{sectors.map(({ icon, label }) => <span key={label}><UiIcon name={icon} size={18}/>{label}</span>)}</div></section>
 
       <section className={styles.customerBand} aria-labelledby="customer-title"><div className={styles.customerIcon}><Symbol name="scan"/></div><div><h2 id="customer-title">{t("بطاقتك معك، في كل زيارة.", "Your next reward is closer than you think.")}</h2><p>{t("افتح بطاقة مطعمك، تابع رصيدك، واعرض QR للموظف. كل ما تحتاجه، على هاتفك.", "Find your restaurant’s card, check your progress, and show your QR. Everything you need, right on your phone.")}</p></div><Link href={`/customer?lang=${lang}`} className={styles.outlineButton}>{t("افتح بطاقة ولائك", "Find your loyalty card")}<Symbol name="arrow" className={styles.arrow}/></Link></section>
 
-      <section className={styles.faq} aria-labelledby="faq-title"><div><h2 id="faq-title">{t("سؤالك، له جواب.", "Good questions.")}<br/>{t("وبداية أسهل.", "Simple answers.")}</h2></div><div className={styles.faqList}>{questions.map(([question,answer])=><details key={question}><summary>{question}<Symbol name="plus"/></summary><p>{answer}</p></details>)}</div></section>
+      <section id="faq" className={styles.faq} aria-labelledby="faq-title"><div><h2 id="faq-title">{t("سؤالك، له جواب.", "Good questions.")}<br/>{t("وبداية أسهل.", "Simple answers.")}</h2></div><div className={styles.faqList}>{questions.map(([question,answer])=><details key={question}><summary>{question}<Symbol name="plus"/></summary><p>{answer}</p></details>)}</div></section>
 
-      <section className={styles.finalCta}><div><span className={styles.kicker}>{t("ليورا. كل عودة، علاقة أقرب.", "LYORA. A LITTLE CLOSER, EVERY VISIT.")}</span><h2>{t("امنحهم سبباً للعودة.", "Give them a reason to come back.")}</h2><p>{t("وابنِ مع عملائك علاقة تستحق الاستمرار.", "Build the kind of connection that keeps growing.")}</p></div><Link href={register} className={styles.yellowButton}>{t("ابدأ مع ليورا", "Get started with Lyora")}<Symbol name="arrow" className={styles.arrow}/></Link></section>
     </main>
 
-    <footer className={styles.footer}><div><Link className={styles.brand} href={`/?lang=${lang}`} aria-label="Lyora"><Logo/></Link><p lang="en" dir="ltr">Building Connections. Creating Loyalty.</p></div><nav aria-label={t("روابط الموقع", "Footer navigation")}><Link href={register}>{t("لأصحاب المطاعم", "For restaurants")}</Link><Link href={`/customer?lang=${lang}`}>{t("للعملاء", "For customers")}</Link><Link href={login}>{t("تسجيل الدخول", "Log in")}</Link></nav><span className={styles.copyright}>© {new Date().getFullYear()} Lyora</span></footer>
+    <footer className={styles.footer}>
+      <svg className={styles.footerWave} viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 54C145 86 240 84 382 52S625 13 770 42s247 57 388 38 192-45 282-22V100H0Z" fill="currentColor"/></svg>
+      <div className={styles.footerInner}>
+        <section className={styles.finalCta} aria-labelledby="footer-cta-title"><div><span className={styles.kicker}>{t("ليورا. كل عودة، علاقة أقرب.", "LYORA. A LITTLE CLOSER, EVERY VISIT.")}</span><h2 id="footer-cta-title">{t("امنحهم سبباً للعودة.", "Give them a reason to come back.")}</h2><p>{t("وابنِ مع عملائك علاقة تستحق الاستمرار.", "Build the kind of connection that keeps growing.")}</p></div><Link href={register} className={styles.yellowButton}>{t("ابدأ مع ليورا", "Get started with Lyora")}<Symbol name="arrow" className={styles.arrow}/></Link></section>
+        <div className={styles.footerBrand}><Link className={styles.brand} href={`/?lang=${lang}`} aria-label="Lyora"><Logo/></Link><p>{t("نقرّب المسافة بين مطعمك وعملائك، زيارة بعد زيارة.", "Bringing restaurants and customers closer, one visit at a time.")}</p><a className={styles.footerEmail} href="mailto:hello@lyora.com">hello@lyora.com</a></div>
+        <nav className={styles.footerColumn} aria-label={t("المنتج", "Product")}><h2>{t("المنتج", "PRODUCT")}</h2><a href="#experience">{t("المميزات", "Why Lyora")}</a><a href="#how-it-works">{t("كيف تعمل", "How it works")}</a><a href="#pricing">{t("الأسعار", "Pricing")}</a></nav>
+        <nav className={styles.footerColumn} aria-label={t("للعملاء", "For customers")}><h2>{t("للعملاء", "CUSTOMERS")}</h2><Link href={`/customer?lang=${lang}`}>{t("بطاقة العميل", "Customer cards")}</Link><a href="#faq">{t("الأسئلة الشائعة", "FAQs")}</a><a href="#sectors">{t("الأنشطة التجارية", "Business types")}</a></nav>
+        <nav className={styles.footerColumn} aria-label={t("الحساب", "Account")}><h2>{t("الحساب", "ACCOUNT")}</h2><Link href={register}>{t("ابدأ مع ليورا", "Get started")}</Link><Link href={login}>{t("تسجيل الدخول", "Log in")}</Link><Link href="/restaurants">{t("استكشف المطاعم", "Explore restaurants")}</Link></nav>
+        <div className={styles.footerBottom}><span>© {new Date().getFullYear()} Lyora</span><span>{t("جميع الحقوق محفوظة", "All rights reserved")}</span></div>
+      </div>
+    </footer>
   </div>;
 }

@@ -34,7 +34,7 @@ export async function customerWalletPass(storeId: string, lang: "ar" | "en") {
     if (card.logo_data) {
       const match = card.logo_data.match(/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
       if (!match) throw new WalletUnavailable("configuration");
-      const png = await sharp(Buffer.from(match[1], "base64"), { limitInputPixels: 16000000 }).resize(160, 160, { fit: "contain", background: "#00000000" }).png().toBuffer();
+      const png = await sharp(Buffer.from(match[1], "base64"), { limitInputPixels: 16000000 }).resize(160, 160, { fit: "contain", background: "#1c123300" }).png().toBuffer();
       logo = `data:image/png;base64,${png.toString("base64")}`;
     }
     const response = await fetch("https://api.walletwallet.dev/api/passes", {
